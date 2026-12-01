@@ -1,0 +1,1 @@
+import{t as e}from"./define-CDlYSXg3.js";var t=e(`kernel`,()=>[]);export{t as default};
