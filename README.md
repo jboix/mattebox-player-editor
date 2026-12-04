@@ -15,7 +15,7 @@ inherited tokens, and its controls are elements the page places inside it.
 So the editor edits exactly that, and what it exports is what a page pastes.
 
 Open the [hosted editor](https://editor.mattebox.ch/),
-pick a preset, and change something.
+pick a preset from the gallery, and change something.
 
 ## Quick start
 
@@ -29,12 +29,24 @@ npm run dev
 The page has two documents. `theme.css` is the stylesheet a page would carry
 for the player; `player.html` is the element with the controls the page
 composes inside it under `controls="custom"`. A preset writes both. The
-preview docks on any edge of the page and resizes. Copy, download or share
+preview docks on any edge of the page and resizes.
+
+The preset button opens a gallery with a screenshot of each preset. Some
+are drawn for video and some for a stream without a picture. Each one says
+which part of the player's styling it uses.
+
+`Pick a part` in the preview's head names what the pointer is over, such as
+`mbx-seek-bar::part(thumb)`. A press adds an empty rule for it to
+`theme.css`. Copy, download or share
 takes the two documents out: a share link carries them in its hash and
 nowhere else.
 
 The editor runs on the published `@mattebox/player`, its diagnostics and the
 `mattebox` engine, and on Monaco. Nothing else at runtime.
+
+`npm run previews` captures the gallery's screenshots again, after a preset
+is added or changed. It needs Playwright's Firefox:
+`npx playwright install firefox`.
 
 ## Documentation
 

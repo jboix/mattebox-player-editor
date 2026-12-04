@@ -2,22 +2,32 @@
  * The editor page: two documents in Monaco, the player in a preview, and a
  * toolbar that writes presets and streams into the documents. The documents
  * are the one truth: the preview shows them, the page saves them, a share
- * link carries them.
+ * link carries them. The gallery and the part picker write into them too.
  */
 
 // Imported, not referenced from the HTML: only an import gives the file a
 // URL the dev server and the build serve.
 import logo from '../docs/logo.svg';
 import { MbeCodeEditor } from './elements/code-editor.js';
-import { MbePreview, type PlayerSizeDetail } from './elements/preview.js';
+import { MbePresetGallery, type PresetChooseDetail } from './elements/preset-gallery.js';
+import { MbePreview, type PartPickDetail, type PlayerSizeDetail } from './elements/preview.js';
 import { MbeSplitView } from './elements/split-view.js';
 import { readSource, withSource } from './markup.js';
 import { menu } from './menu.js';
+import { ruleFor } from './parts.js';
 import { PRESETS, presetById } from './presets/index.js';
 import { decodeShare, encodeShare } from './share.js';
 import { STREAMS, streamByUrl } from './streams.js';
 import { tabs } from './tabs.js';
-import { DOCKS, isRatio, loadUiState, RATIOS, saveUiState, type UiState } from './ui-state.js';
+import {
+  DOCKS,
+  isRatio,
+  loadUiState,
+  RATIOS,
+  type Ratio,
+  saveUiState,
+  type UiState,
+} from './ui-state.js';
 import {
   clearWorkspace,
   DOCUMENTS,
@@ -28,11 +38,13 @@ import {
   loadWorkspace,
   saveWorkspace,
   type Workspace,
+  withPreset,
 } from './workspace.js';
 
 MbeSplitView.define();
 MbePreview.define();
 MbeCodeEditor.define();
+MbePresetGallery.define();
 
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -122,14 +134,11 @@ async function arrival(): Promise<Workspace> {
 
 let workspace = await arrival();
 
-const presetSelect = byId<HTMLSelectElement>('preset');
+const presetButton = byId<HTMLButtonElement>('preset-button');
+const gallery = byId<MbePresetGallery>('gallery');
 const streamSelect = byId<HTMLSelectElement>('stream');
 
-for (const preset of PRESETS) {
-  const option = new Option(preset.name, preset.id);
-  option.title = preset.description;
-  presetSelect.append(option);
-}
+gallery.presets = PRESETS;
 for (const [index, stream] of STREAMS.entries())
   streamSelect.append(new Option(stream.label, String(index)));
 const otherStream = new Option('Another URL, in the markup', 'other');
@@ -138,7 +147,14 @@ streamSelect.append(otherStream);
 /** What the toolbar says about the documents: which preset they started from, and which stream. */
 function paintWorkspace(): void {
   const preset = presetById(workspace.preset);
-  presetSelect.value = preset === undefined ? '' : preset.id;
+  const name =
+    preset === undefined
+      ? 'Your own'
+      : isPristine(workspace)
+        ? preset.name
+        : `${preset.name}, edited`;
+  presetButton.textContent = name;
+  presetButton.setAttribute('aria-label', `Preset: ${name}. Open the gallery`);
   const source = readSource(workspace.html);
   const known = source === null ? undefined : streamByUrl(source.url);
   otherStream.hidden = known !== undefined;
@@ -236,12 +252,15 @@ const ratioSelect = byId<HTMLSelectElement>('ratio');
 for (const ratio of RATIOS) {
   ratioSelect.append(new Option(ratio === 'fill' ? 'Fill the pane' : ratio, ratio));
 }
-ratioSelect.value = ui.ratio;
-preview.ratio = ui.ratio;
-ratioSelect.addEventListener('change', () => {
-  const ratio = isRatio(ratioSelect.value) ? ratioSelect.value : 'fill';
+/** Holds the player to a shape: the select, the preview and the saved layout. */
+function shape(ratio: Ratio): void {
+  ratioSelect.value = ratio;
   preview.ratio = ratio;
   layout({ ratio });
+}
+shape(ui.ratio);
+ratioSelect.addEventListener('change', () => {
+  shape(isRatio(ratioSelect.value) ? ratioSelect.value : 'fill');
 });
 
 const playerSize = byId<HTMLSpanElement>('player-size');
@@ -252,24 +271,52 @@ preview.addEventListener('player-size', (event) => {
 
 paintTheme();
 
+// ---- the picker: a press on the preview writes a rule ---------------------
+
+const pickButton = byId<HTMLButtonElement>('pick');
+pickButton.addEventListener('click', () => {
+  preview.picking = !preview.picking;
+  pickButton.setAttribute('aria-pressed', String(preview.picking));
+  if (preview.picking) {
+    say('Point at the player and press. A rule for what you press goes into theme.css.');
+  }
+});
+preview.addEventListener('pick-end', () => {
+  pickButton.setAttribute('aria-pressed', 'false');
+});
+preview.addEventListener('part-pick', (event) => {
+  const { selector } = (event as CustomEvent<PartPickDetail>).detail;
+  documentTabs.select('css');
+  layout({ tab: 'css' });
+  // The caret lands on the rule's empty line: three characters before the end.
+  editor.appendText('css', ruleFor(selector), 3);
+  say(`Added a rule for ${selector} to theme.css.`);
+});
+
 // ---- the toolbar: presets and streams write the documents -----------------
 
-presetSelect.addEventListener('change', async () => {
-  const preset = presetById(presetSelect.value);
+presetButton.addEventListener('click', () => {
+  gallery.open(workspace.preset);
+});
+
+gallery.addEventListener('preset-choose', async (event) => {
+  const preset = presetById((event as CustomEvent<PresetChooseDetail>).detail.id);
   if (preset === undefined) return;
-  const keep =
+  const go =
     isPristine(workspace) ||
     (await ask(`Replace both documents with the ${preset.name} preset? Your edits will be lost.`));
-  if (!keep) {
-    paintWorkspace();
-    return;
-  }
-  // The look changes, the stream stays: the source the markup names, with
-  // its poster and chapters, goes onto the preset's player.
+  if (!go) return;
+  const before = readSource(workspace.html)?.url;
+  replace(withPreset(workspace, preset));
+  // The preset comes up in the shape it is drawn for.
+  if (isRatio(preset.shape)) shape(preset.shape);
   const source = readSource(workspace.html);
-  const html = source === null ? preset.html : withSource(preset.html, source);
-  replace({ css: preset.css, html, preset: preset.id });
-  say(`Applied the ${preset.name} preset.`);
+  const stream = source === null ? undefined : streamByUrl(source.url);
+  say(
+    stream !== undefined && source?.url !== before
+      ? `Applied the ${preset.name} preset. It plays ${stream.label}, the kind of stream it is drawn for.`
+      : `Applied the ${preset.name} preset.`,
+  );
 });
 
 streamSelect.addEventListener('change', () => {

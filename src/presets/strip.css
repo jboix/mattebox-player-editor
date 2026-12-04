@@ -1,0 +1,178 @@
+/*
+ * Audio bar: sound alone as one black row, after the audio only mode of
+ * the SRG SSR theme of Pillarbox. There is no picture: the player is as
+ * tall as its bar, and a page gives it its width. Play, the skips, the
+ * time, the seek bar, the duration, the speed and the volume share the
+ * row. The speed shows as its value in a white pill. A narrow row drops
+ * the speed, the skips and the volume, by the bar's own collapse.
+ */
+mattebox-player {
+  display: block;
+  /* The black is the bar's. In a box taller than the bar, the rest is the page. */
+  background: none;
+  --mbx-surface: #141411;
+  --mbx-text: #ffffff;
+  --mbx-muted: #b8b6ad;
+  --mbx-accent: #e31f2b;
+  --mbx-live: #ff6669;
+  --mbx-radius: 0.25em;
+  --mbx-font: "SRG SSR Type Text", "Helvetica Neue", Arial, sans-serif;
+  /* The red has no contrast as a focus ring, so the ring has its own colour. */
+  --mbx-focus: #78aeda;
+  --mbx-popup: #141411;
+  --mbx-track: rgba(255, 255, 255, 0.24);
+}
+
+/* The player's guide gives this rule for sound alone (chapter 03): the
+   video keeps playing and takes no room. */
+mattebox-player > video {
+  height: 0;
+}
+
+/* The bar is the whole player: in flow, on black, and never hidden. */
+mbx-control-bar {
+  position: static;
+  padding: 0.25em 0.75em 0.25em 0.25em;
+  background: #000000;
+}
+
+mbx-control-bar[idle] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* The seek row is empty: everything is in the buttons row. */
+mbx-control-bar::part(buttons-row) {
+  margin-top: 0;
+}
+
+mbx-control-bar *::part(button):hover {
+  color: #dadad2;
+}
+
+mbx-current-time,
+mbx-duration {
+  min-width: 3.5em;
+  font-size: 0.8125em;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Live is a label, grey behind the edge and red at it. The dot goes. */
+mbx-live-button::part(button) {
+  height: auto;
+  padding: 0.1429em 0.4286em;
+  border-radius: 0.1429em;
+  background: #6b6960;
+  font-size: 0.875em;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 1;
+}
+
+mbx-live-button[at-edge]::part(button) {
+  background: var(--mbx-live);
+}
+
+mbx-live-button::part(dot) {
+  display: none;
+}
+
+/* A live stream with nothing behind it has no seek bar, and the seek bar
+   is what fills the row. The room goes after Live, so the volume stays at
+   the right. */
+mattebox-player[live]:not([seekable]) mbx-live-button {
+  margin-right: auto;
+}
+
+/* The seek bar: a rounded track, dark red where it has played, a white
+   thumb. */
+mbx-seek-bar::part(track) {
+  border-radius: 1em;
+}
+
+mbx-seek-bar::part(buffered-range) {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+mbx-seek-bar::part(fill) {
+  background: #af001e;
+}
+
+mbx-seek-bar::part(thumb) {
+  width: 1em;
+  height: 1em;
+  margin: -0.5em 0 0 -0.5em;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+mbx-seek-bar::part(preview) {
+  padding: 0.2857em;
+  border-radius: 0.2857em;
+  background: #ffffff;
+  color: #000000;
+  font-size: 0.875em;
+  font-weight: 500;
+}
+
+mbx-volume-slider::part(fill) {
+  background: #ffffff;
+}
+
+/* The speed: the rate in force in a white pill, in place of the glyph.
+   The button holds it in its value part, which shows once a rule of the
+   page displays it (the player's guide, chapter 03). */
+mbx-speed-menu::part(icon) {
+  display: none;
+}
+
+mbx-speed-menu::part(button) {
+  width: auto;
+  padding: 0 0.375em;
+}
+
+mbx-speed-menu::part(value) {
+  display: block;
+  min-width: 2em;
+  padding: 0.1538em 0.4615em;
+  border-radius: 1em;
+  background: #ffffff;
+  color: #000000;
+  font-size: 0.8125em;
+  font-weight: 700;
+  text-align: center;
+}
+
+mbx-speed-menu:hover::part(value) {
+  background: #dadad2;
+}
+
+/* The speed menu: near black, round, tall rows. The chosen row is bold.
+   A row has no picture to open over, so the player opens the popup over
+   the page, above the row or under it. */
+mbx-speed-menu::part(popup) {
+  min-width: 14em;
+  padding: 0.5em 0;
+  border-radius: 0.5em;
+  font-size: 1em;
+}
+
+mbx-speed-menu::part(item) {
+  min-height: 3em;
+  padding: 0 1.5em 0 3.5em;
+  border-radius: 0;
+}
+
+mbx-speed-menu::part(item):hover {
+  background: #2e2d29;
+}
+
+mbx-speed-menu::part(checked) {
+  background: none;
+  font-weight: 700;
+}
+
+mbx-speed-menu::part(checked)::before {
+  left: 1.5em;
+}

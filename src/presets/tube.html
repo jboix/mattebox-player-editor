@@ -1,0 +1,32 @@
+<!-- The video site bar: the seek bar alone on its row, the buttons in pills under it. A pill is a div of the page's own around the controls it groups. The glyphs are the player's own. -->
+<mattebox-player src="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" poster="https://storage.googleapis.com/shaka-asset-icons/tears_of_steel.png" chapters="https://demo.mattebox.ch/chapters/tears-of-steel.vtt" crossorigin="anonymous" controls="custom">
+  <mbx-title heading="Tears of Steel" subheading="Blender Studio"></mbx-title>
+  <mbx-start-button></mbx-start-button>
+  <mbx-error-screen></mbx-error-screen>
+  <mbx-spinner></mbx-spinner>
+  <mbx-control-bar fade-children>
+    <mbx-seek-bar></mbx-seek-bar>
+    <div class="pill">
+      <mbx-play-button></mbx-play-button>
+    </div>
+    <div class="pill">
+      <mbx-volume></mbx-volume>
+    </div>
+    <div class="pill clock">
+      <mbx-current-time></mbx-current-time>
+      <mbx-duration></mbx-duration>
+    </div>
+    <div class="pill live">
+      <mbx-live-button></mbx-live-button>
+    </div>
+    <mbx-spacer></mbx-spacer>
+    <div class="pill">
+      <mbx-chapters-menu></mbx-chapters-menu>
+      <mbx-subtitles-menu></mbx-subtitles-menu>
+      <mbx-speed-menu></mbx-speed-menu>
+      <mbx-quality-menu></mbx-quality-menu>
+      <mbx-pip-button></mbx-pip-button>
+      <mbx-fullscreen-button></mbx-fullscreen-button>
+    </div>
+  </mbx-control-bar>
+</mattebox-player>

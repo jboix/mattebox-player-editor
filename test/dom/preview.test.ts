@@ -103,4 +103,73 @@ describe('<mbe-preview>', () => {
     expect(late.shadowRoot?.querySelector('style[data-mattebox-cue]')).not.toBeNull();
     late.remove();
   });
+
+  describe('while picking', () => {
+    /** A control as the player draws one: a button with a part, in a shadow tree. */
+    function control(): { host: HTMLElement; button: HTMLElement } {
+      preview.html = '<mattebox-player><mbx-play-button></mbx-play-button></mattebox-player>';
+      const host = preview.player?.querySelector('mbx-play-button') as HTMLElement;
+      const button = document.createElement('button');
+      button.setAttribute('part', 'button');
+      host.attachShadow({ mode: 'open' }).append(button);
+      return { host, button };
+    }
+
+    function frame(): HTMLElement {
+      return preview.shadowRoot?.querySelector('[part~="pick"]') as HTMLElement;
+    }
+
+    it('frames what the pointer is over and labels it with its selector', () => {
+      const { button } = control();
+      preview.picking = true;
+      button.dispatchEvent(new Event('pointermove', { bubbles: true, composed: true }));
+      expect(frame().hidden).toBe(false);
+      expect(frame().textContent).toBe('mbx-play-button::part(button)');
+      // Off the player, there is nothing to frame.
+      preview.dispatchEvent(new Event('pointermove'));
+      expect(frame().hidden).toBe(true);
+    });
+
+    it('reports a press as the selector, keeps it from the player, and stops picking', () => {
+      const { button } = control();
+      const heard = vi.fn();
+      button.addEventListener('click', heard);
+      const picks: string[] = [];
+      preview.addEventListener('part-pick', (event) => {
+        picks.push((event as CustomEvent<{ selector: string }>).detail.selector);
+      });
+      const ended = vi.fn();
+      preview.addEventListener('pick-end', ended);
+      preview.picking = true;
+      button.dispatchEvent(new Event('pointerdown', { bubbles: true, composed: true }));
+      expect(preview.picking).toBe(true);
+      button.dispatchEvent(new Event('click', { bubbles: true, composed: true, cancelable: true }));
+      expect(heard).not.toHaveBeenCalled();
+      expect(picks).toEqual(['mbx-play-button::part(button)']);
+      expect(preview.picking).toBe(false);
+      expect(ended).toHaveBeenCalledTimes(1);
+      expect(frame().hidden).toBe(true);
+      // Once it is off, a press is the player's again.
+      button.dispatchEvent(new Event('click', { bubbles: true, composed: true }));
+      expect(heard).toHaveBeenCalledTimes(1);
+    });
+
+    it('ends on Escape, and picks nothing', () => {
+      control();
+      const picks = vi.fn();
+      preview.addEventListener('part-pick', picks);
+      preview.picking = true;
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
+      expect(preview.picking).toBe(true);
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      expect(preview.picking).toBe(false);
+      expect(picks).not.toHaveBeenCalled();
+    });
+
+    it('ends when the preview leaves the page', () => {
+      preview.picking = true;
+      preview.remove();
+      expect(preview.picking).toBe(false);
+    });
+  });
 });

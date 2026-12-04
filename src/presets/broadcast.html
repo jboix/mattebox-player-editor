@@ -1,0 +1,25 @@
+<!-- A broadcaster's player, after the SRG SSR theme: the times at the ends of the seek bar, the transport at the left of the row under it, the menus at its right. The skips carry priority="0" so they stay when the bar collapses: a compact box moves them and play to the middle. -->
+<mattebox-player src="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" poster="https://storage.googleapis.com/shaka-asset-icons/tears_of_steel.png" chapters="https://demo.mattebox.ch/chapters/tears-of-steel.vtt" crossorigin="anonymous" controls="custom">
+  <mbx-start-button></mbx-start-button>
+  <mbx-marker-button></mbx-marker-button>
+  <mbx-error-screen></mbx-error-screen>
+  <mbx-spinner></mbx-spinner>
+  <mbx-control-bar>
+    <mbx-current-time></mbx-current-time>
+    <mbx-seek-bar></mbx-seek-bar>
+    <mbx-duration></mbx-duration>
+    <mbx-live-button text="Live"></mbx-live-button>
+    <mbx-skip-button seconds="-10" priority="0"></mbx-skip-button>
+    <mbx-play-button></mbx-play-button>
+    <mbx-skip-button seconds="10" priority="0"></mbx-skip-button>
+    <mbx-volume></mbx-volume>
+    <mbx-spacer></mbx-spacer>
+    <mbx-audio-menu></mbx-audio-menu>
+    <mbx-speed-menu></mbx-speed-menu>
+    <mbx-subtitles-menu></mbx-subtitles-menu>
+    <mbx-chapters-menu></mbx-chapters-menu>
+    <mbx-airplay-button></mbx-airplay-button>
+    <mbx-pip-button></mbx-pip-button>
+    <mbx-fullscreen-button></mbx-fullscreen-button>
+  </mbx-control-bar>
+</mattebox-player>

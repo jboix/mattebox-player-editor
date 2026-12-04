@@ -1,7 +1,8 @@
 // `npm run check:a11y`: runs axe-core over the built page, for the WCAG 2.0,
 // 2.1 and 2.2 rules at levels A and AA, in the light and the dark scheme and
 // in each state a user opens: the page as it loads, the second tab, the
-// Theme and View menus, and the confirm dialog. axe-core reaches into the
+// Theme and View menus, the preset gallery, the picker, and the confirm
+// dialog. axe-core reaches into the
 // preview player's shadow roots. Run after the build; it exits with an error
 // when the page breaks a rule. Chromium runs it.
 import axe from 'axe-core';
@@ -20,6 +21,8 @@ const STATES = [
   ['player.html tab', (page) => page.click('[role="tab"][data-tab="html"]')],
   ['Theme menu', (page) => page.click('#theme-menu-button')],
   ['View menu', (page) => page.click('#view-menu-button')],
+  ['preset gallery', (page) => page.click('#preset-button')],
+  ['picker on', (page) => page.click('#pick')],
   [
     'confirm dialog',
     async (page) => {

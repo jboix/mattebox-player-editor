@@ -13,6 +13,8 @@ mattebox-player {
   --mbx-muted: #9aa09c;
   --mbx-accent: #e0543c;
   --mbx-radius: 0.1875em;
+  /* The start button is a disc of its own, without the stock plate. */
+  --mbx-start-plate: none;
 }
 
 /* The bar itself never fades: the seek bar is part of the picture's frame.
@@ -63,13 +65,9 @@ mbx-control-bar[idle]::part(buttons-row) {
   pointer-events: none;
 }
 
-/* The seek row is later on screen but earlier in the DOM, so the buttons
-   row would paint over the thumbnail tile that rises from it. A layer of
-   its own puts the tile on top. */
+/* The seek row is earlier in the bar and later on screen. */
 mbx-control-bar::part(seek-row) {
   order: 2;
-  position: relative;
-  z-index: 1;
 }
 
 /* Edge to edge, a thin track that thickens under the pointer, the thumb only then. */

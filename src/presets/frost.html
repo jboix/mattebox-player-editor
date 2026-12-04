@@ -1,0 +1,22 @@
+<!-- One thin row in a pane of frosted glass: play, the volume, the time, the seek bar, the duration, then the menus. The volume slider opens upward with orientation="vertical". The times and the seek bar leave the seek row with slot="" and sit among the buttons. -->
+<mattebox-player src="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" poster="https://storage.googleapis.com/shaka-asset-icons/tears_of_steel.png" chapters="https://demo.mattebox.ch/chapters/tears-of-steel.vtt" crossorigin="anonymous" controls="custom">
+  <mbx-start-button></mbx-start-button>
+  <mbx-error-screen></mbx-error-screen>
+  <mbx-spinner></mbx-spinner>
+  <mbx-control-bar>
+    <mbx-play-button></mbx-play-button>
+    <mbx-volume>
+      <mbx-mute-button></mbx-mute-button>
+      <mbx-volume-slider orientation="vertical"></mbx-volume-slider>
+    </mbx-volume>
+    <mbx-current-time slot=""></mbx-current-time>
+    <mbx-seek-bar slot=""></mbx-seek-bar>
+    <mbx-duration slot=""></mbx-duration>
+    <mbx-live-button slot=""></mbx-live-button>
+    <mbx-subtitles-menu></mbx-subtitles-menu>
+    <mbx-speed-menu></mbx-speed-menu>
+    <mbx-quality-menu></mbx-quality-menu>
+    <mbx-pip-button></mbx-pip-button>
+    <mbx-fullscreen-button></mbx-fullscreen-button>
+  </mbx-control-bar>
+</mattebox-player>

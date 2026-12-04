@@ -1,0 +1,19 @@
+<!-- Sound alone, after the audio layout of the SRG SSR theme: the poster fills the box, the title sits at its top, and the bar stays at its foot. Play is a white disc in the middle of the row, between the skips. The seek bar shows no picture: preview="none" leaves the time and the chapter in its preview, and scrub="false" keeps a drag from writing frames. -->
+<mattebox-player src="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8?filter=(type%3D%3D%22audio%22)" poster="https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/500px-Tos-poster.png" chapters="https://demo.mattebox.ch/chapters/tears-of-steel.vtt" crossorigin="anonymous" controls="custom">
+  <mbx-title heading="Tears of Steel" subheading="Blender Studio, sound only"></mbx-title>
+  <mbx-error-screen></mbx-error-screen>
+  <mbx-spinner></mbx-spinner>
+  <mbx-control-bar>
+    <mbx-current-time></mbx-current-time>
+    <mbx-seek-bar preview="none" scrub="false"></mbx-seek-bar>
+    <mbx-duration></mbx-duration>
+    <mbx-live-button text="Live"></mbx-live-button>
+    <mbx-volume></mbx-volume>
+    <mbx-spacer></mbx-spacer>
+    <mbx-skip-button seconds="-10" priority="0"></mbx-skip-button>
+    <mbx-play-button></mbx-play-button>
+    <mbx-skip-button seconds="10" priority="0"></mbx-skip-button>
+    <mbx-spacer></mbx-spacer>
+    <mbx-speed-menu></mbx-speed-menu>
+  </mbx-control-bar>
+</mattebox-player>

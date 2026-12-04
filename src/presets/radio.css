@@ -1,0 +1,214 @@
+/*
+ * Radio: sound alone, after the audio layout of the SRG SSR theme of
+ * Pillarbox. The poster fills the box and the bar never hides, since there
+ * is no picture to clear. The times sit at the ends of the seek bar. Under
+ * it, play is a white disc in the middle of the row, between the skips,
+ * with the volume at the left and the speed at the right.
+ */
+mattebox-player {
+  display: block;
+  background: #000000;
+  --mbx-surface: #141411;
+  --mbx-text: #ffffff;
+  --mbx-muted: #b8b6ad;
+  --mbx-accent: #e31f2b;
+  --mbx-live: #ff6669;
+  --mbx-radius: 0.25em;
+  --mbx-font: "SRG SSR Type Text", "Helvetica Neue", Arial, sans-serif;
+  /* The red has no contrast as a focus ring, so the ring has its own colour. */
+  --mbx-focus: #78aeda;
+  --mbx-popup: #141411;
+  --mbx-track: rgba(255, 255, 255, 0.24);
+}
+
+/* For sound alone the video shows the poster. It fills the box and crops
+   the poster to it, a little above its middle. */
+mattebox-player > video {
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 32%;
+}
+
+/* The title: at the top of the box, on a shade, in every state. The
+   stock title leaves while the stream plays. */
+mbx-title,
+mbx-title[playing] {
+  top: 0;
+  bottom: auto;
+  display: flex;
+  align-items: flex-start;
+  padding: 1.5em 2em 4em;
+  background: linear-gradient(rgba(0, 0, 0, 0.65), transparent);
+}
+
+mbx-title::part(heading) {
+  font-weight: 700;
+}
+
+/* The foot: a shade that is dark from under the seek bar down, and a bar
+   that stays when the player goes idle. */
+mbx-control-bar {
+  padding: 5em 2em 1.25em;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.78) 50%);
+}
+
+mbx-control-bar[idle] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+mbx-control-bar::part(buttons-row) {
+  margin-top: 0.5em;
+}
+
+/* A glyph dims a little under the pointer, and nothing else moves. */
+mbx-control-bar *::part(button):hover {
+  color: #dadad2;
+}
+
+/* The times: a column each, as wide as the longest reading. */
+mbx-current-time,
+mbx-duration {
+  min-width: 4.5em;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Live is a label, grey behind the edge and red at it. The dot goes. */
+mbx-live-button::part(button) {
+  height: auto;
+  padding: 0.1429em 0.4286em;
+  border-radius: 0.1429em;
+  background: #6b6960;
+  font-size: 0.875em;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 1;
+}
+
+mbx-live-button[at-edge]::part(button) {
+  background: var(--mbx-live);
+}
+
+mbx-live-button::part(dot) {
+  display: none;
+}
+
+/* The seek bar: a rounded track, pale where it has buffered, dark red
+   where it has played, a white thumb. */
+mbx-seek-bar::part(track) {
+  border-radius: 1em;
+}
+
+mbx-seek-bar::part(buffered-range) {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+mbx-seek-bar::part(fill) {
+  background: #af001e;
+}
+
+mbx-seek-bar::part(thumb) {
+  width: 1.125em;
+  height: 1.125em;
+  margin: -0.5625em 0 0 -0.5625em;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+mbx-seek-bar::part(preview) {
+  padding: 0.2857em;
+  border-radius: 0.2857em;
+  background: #ffffff;
+  color: #000000;
+  font-size: 0.875em;
+  font-weight: 500;
+}
+
+mbx-volume-slider::part(fill) {
+  background: #ffffff;
+}
+
+/* The volume keeps the width of its button, as the speed menu has at the
+   other end, so play stays in the middle of the row. The slider unfolds
+   over the empty space beside it and moves nothing. */
+mbx-volume {
+  width: 2.5em;
+}
+
+mbx-mute-button {
+  flex: none;
+}
+
+/* Play is a white disc with a black glyph, and the skips are larger than
+   the other buttons. */
+mbx-play-button {
+  margin: 0 0.75em;
+}
+
+mbx-play-button::part(button) {
+  width: 3.5em;
+  height: 3.5em;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #000000;
+  opacity: 1;
+  transition: background 0.25s;
+}
+
+mbx-play-button::part(button):hover {
+  background: #dadad2;
+  color: #000000;
+}
+
+mbx-play-button::part(icon) {
+  width: 2.375em;
+  height: 2.375em;
+}
+
+mbx-skip-button::part(button) {
+  width: 3em;
+  height: 3em;
+}
+
+mbx-skip-button::part(icon) {
+  width: 2em;
+  height: 2em;
+}
+
+/* The speed menu: near black, round, tall rows. The chosen row is bold. */
+mbx-speed-menu::part(popup) {
+  min-width: 14em;
+  margin-bottom: 0.25em;
+  padding: 0.5em 0;
+  border-radius: 0.5em;
+  font-size: 1em;
+}
+
+mbx-speed-menu::part(item) {
+  min-height: 3em;
+  padding: 0 1.5em 0 3.5em;
+  border-radius: 0;
+}
+
+mbx-speed-menu::part(item):hover {
+  background: #2e2d29;
+}
+
+mbx-speed-menu::part(checked) {
+  background: none;
+  font-weight: 700;
+}
+
+mbx-speed-menu::part(checked)::before {
+  left: 1.5em;
+}
+
+/* A compact box has less room around the bar. */
+mattebox-player[layout="compact"] mbx-control-bar {
+  padding: 3em 0.75em 0.5em;
+}
+
+mattebox-player[layout="compact"] mbx-title {
+  padding: 0.75em 1em 2.5em;
+}

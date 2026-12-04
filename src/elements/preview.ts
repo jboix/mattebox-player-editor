@@ -8,12 +8,21 @@
 import '@mattebox/player';
 import '@mattebox/player-diagnostics';
 import { parseMarkup } from '../markup.js';
+import { pick } from '../parts.js';
 import { isRatio, type Ratio } from '../ui-state.js';
 
 export interface PlayerSizeDetail {
   readonly width: number;
   readonly height: number;
 }
+
+export interface PartPickDetail {
+  /** What a page writes to style what was picked. */
+  readonly selector: string;
+}
+
+/** What the picker takes from the player while it is on, so a press picks and does nothing else. */
+const PRESSES = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick'] as const;
 
 /* The preview's own rules sit in a layer, so any rule of the theme beats
    them whatever its specificity: a layered declaration loses to an
@@ -41,12 +50,37 @@ const STYLE = `
     aspect-ratio: var(--mbe-ratio);
     width: min(100%, calc(100cqh * var(--mbe-ratio)));
   }
+  /* The picker's frame: a box over what the pointer is on, and its
+     selector on a label. It is the preview's own, beside the stage, so
+     nothing is written into the player. */
+  :host([picking]) { cursor: crosshair; }
+  [part~="pick"] {
+    position: fixed;
+    z-index: 10;
+    box-sizing: border-box;
+    border: 2px solid #ff7a59;
+    background: rgba(255, 122, 89, 0.18);
+    pointer-events: none;
+  }
+  [part~="pick"][hidden] { display: none; }
+  [part~="pick-label"] {
+    position: absolute;
+    left: -2px;
+    bottom: 100%;
+    padding: 2px 6px;
+    background: #ff7a59;
+    color: #1c1c20;
+    font: 500 12px / 1.4 ui-monospace, "JetBrains Mono", monospace;
+    white-space: nowrap;
+  }
+  /* Under the top edge there is no room above the box. */
+  [part~="pick"][data-below] [part~="pick-label"] { bottom: auto; top: 100%; }
 }
 `;
 
 export class MbePreview extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ['ratio'];
+    return ['ratio', 'picking'];
   }
 
   static define(): void {
@@ -57,6 +91,8 @@ export class MbePreview extends HTMLElement {
 
   private readonly theme: HTMLStyleElement;
   private readonly stage: HTMLDivElement;
+  private readonly frame: HTMLDivElement;
+  private readonly label: HTMLSpanElement;
   private cues: MutationObserver | null = null;
   /** Watches the player's box, so the page can say how big it is. */
   private readonly size: ResizeObserver | null =
@@ -71,7 +107,13 @@ export class MbePreview extends HTMLElement {
     this.theme.setAttribute('data-theme', '');
     this.stage = document.createElement('div');
     this.stage.setAttribute('part', 'stage');
-    root.append(own, this.theme, this.stage);
+    this.frame = document.createElement('div');
+    this.frame.setAttribute('part', 'pick');
+    this.frame.hidden = true;
+    this.label = document.createElement('span');
+    this.label.setAttribute('part', 'pick-label');
+    this.frame.append(this.label);
+    root.append(own, this.theme, this.stage, this.frame);
   }
 
   connectedCallback(): void {
@@ -81,12 +123,78 @@ export class MbePreview extends HTMLElement {
   disconnectedCallback(): void {
     this.cues?.disconnect();
     this.cues = null;
+    this.picking = false;
   }
 
-  attributeChangedCallback(): void {
+  attributeChangedCallback(name: string): void {
+    if (name === 'picking') {
+      this.watchPointer(this.picking);
+      return;
+    }
     const ratio = this.ratio;
     if (ratio === 'fill') this.style.removeProperty('--mbe-ratio');
     else this.style.setProperty('--mbe-ratio', ratio.replace(':', ' / '));
+  }
+
+  /**
+   * While on, the pointer picks instead of playing: a frame follows what
+   * it is over, with the selector a page would write for it, and a press
+   * reports that selector as `part-pick` and ends the picking. Escape ends
+   * it too. Either end is reported as `pick-end`.
+   */
+  get picking(): boolean {
+    return this.hasAttribute('picking');
+  }
+
+  set picking(on: boolean) {
+    this.toggleAttribute('picking', on);
+  }
+
+  /** What the pointer of an event is over, by its path and its place. */
+  private pickAt(event: Event): ReturnType<typeof pick> {
+    const { clientX, clientY } = event as MouseEvent;
+    const placed = typeof clientX === 'number' && typeof clientY === 'number';
+    return pick(event.composedPath(), placed ? { x: clientX, y: clientY } : undefined);
+  }
+
+  private readonly onMove = (event: Event): void => {
+    const picked = this.pickAt(event);
+    this.frame.hidden = picked === null;
+    if (picked === null) return;
+    const box = picked.node.getBoundingClientRect();
+    this.frame.style.left = `${box.left}px`;
+    this.frame.style.top = `${box.top}px`;
+    this.frame.style.width = `${box.width}px`;
+    this.frame.style.height = `${box.height}px`;
+    this.frame.toggleAttribute('data-below', box.top - this.getBoundingClientRect().top < 24);
+    this.label.textContent = picked.selector;
+  };
+
+  private readonly onPress = (event: Event): void => {
+    // The player never hears the press: it would play, seek or open a menu.
+    event.stopPropagation();
+    event.preventDefault();
+    if (event.type !== 'click') return;
+    const picked = this.pickAt(event);
+    this.picking = false;
+    if (picked === null) return;
+    const detail: PartPickDetail = { selector: picked.selector };
+    this.dispatchEvent(new CustomEvent<PartPickDetail>('part-pick', { detail }));
+  };
+
+  private readonly onKey = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape') this.picking = false;
+  };
+
+  /** The listeners are on the host in the capture phase, so they run before anything inside the player. */
+  private watchPointer(on: boolean): void {
+    const change = on ? 'addEventListener' : 'removeEventListener';
+    this[change]('pointermove', this.onMove, true);
+    for (const type of PRESSES) this[change](type, this.onPress, true);
+    window[change]('keydown', this.onKey as EventListener, true);
+    if (on) return;
+    this.frame.hidden = true;
+    this.dispatchEvent(new CustomEvent('pick-end'));
   }
 
   /** The shape the player is held to: `fill` for the whole pane, else a fixed ratio. */

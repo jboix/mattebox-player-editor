@@ -2,7 +2,9 @@
  * The workspace: the two documents and the preset they started from. It is
  * what the page saves, what a share link carries, and what a preset writes.
  */
-import { DEFAULT_PRESET, presetById } from './presets/index.js';
+import { readSource, withSource } from './markup.js';
+import { DEFAULT_PRESET, type Preset, presetById } from './presets/index.js';
+import { streamByUrl } from './streams.js';
 
 export const DOCUMENTS = ['css', 'html'] as const;
 
@@ -33,6 +35,22 @@ export function defaultWorkspace(): Workspace {
 export function isPristine(workspace: Workspace): boolean {
   const preset = presetById(workspace.preset);
   return preset !== undefined && preset.css === workspace.css && preset.html === workspace.html;
+}
+
+/**
+ * The workspace a preset makes of this one: both documents replaced. The
+ * look changes and the stream stays: the source the markup names, with its
+ * poster, chapters and title, goes onto the preset's player. One case
+ * takes the preset's own stream instead: the source is one of the
+ * toolbar's and of the other kind, a picture under a preset drawn for
+ * sound alone or the reverse. A URL of the page's own always stays.
+ */
+export function withPreset(workspace: Workspace, preset: Preset): Workspace {
+  const source = readSource(workspace.html);
+  const known = source === null ? undefined : streamByUrl(source.url);
+  const keep = source !== null && (known === undefined || known.media === preset.media);
+  const html = keep ? withSource(preset.html, source) : preset.html;
+  return { css: preset.css, html, preset: preset.id };
 }
 
 /** A workspace from anything, or null: three strings, or it is not one. */

@@ -1,0 +1,178 @@
+/*
+ * Frost: one thin row in a pane of frosted glass that floats over the
+ * foot of the picture. The seek bar sits among the buttons, between the
+ * time and the duration. The volume opens upward over its button. A
+ * narrow box drops controls by the bar's own collapse and keeps play, the
+ * seek bar and fullscreen.
+ */
+mattebox-player {
+  display: block;
+  --mbx-surface: #1d1f24;
+  --mbx-text: #ffffff;
+  --mbx-muted: #c3c8d0;
+  --mbx-accent: #ffffff;
+  --mbx-radius: 0.5em;
+  /* The start button is a disc of its own, without the stock plate. */
+  --mbx-start-plate: none;
+}
+
+/* The pane: inset from the box, a blur of the picture behind it, a light
+   edge. The bar's own fade goes. */
+mbx-control-bar {
+  right: 0.75em;
+  bottom: 0.75em;
+  left: 0.75em;
+  padding: 0.25em 0.5em;
+  border-radius: 0.875em;
+  background: rgba(30, 32, 38, 0.55);
+  -webkit-backdrop-filter: blur(1.25em) saturate(1.6);
+  backdrop-filter: blur(1.25em) saturate(1.6);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0.5em 1.5em rgba(0, 0, 0, 0.35);
+  font-size: 1em;
+}
+
+/* The seek row is empty: everything is in the buttons row. */
+mbx-control-bar::part(buttons-row) {
+  margin-top: 0;
+}
+
+/* Every button: smaller than stock, a disc of light under the pointer. */
+mbx-control-bar *::part(button) {
+  width: 2.25em;
+  height: 2.25em;
+  transition: background 0.15s;
+}
+
+mbx-control-bar *::part(button):hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+mbx-control-bar *::part(icon) {
+  width: 1.5em;
+  height: 1.5em;
+}
+
+mbx-current-time,
+mbx-duration {
+  font-size: 0.8125em;
+  color: var(--mbx-muted);
+}
+
+/* Live is a dot and a word, not a disc: as wide as they are. */
+mbx-live-button::part(button) {
+  width: auto;
+  padding: 0 0.75em;
+}
+
+/* A live stream with nothing behind it has no seek bar, and the seek bar
+   is what fills the row. The room goes after Live, so the menus stay at
+   the right. */
+mattebox-player[live]:not([seekable]) mbx-live-button {
+  margin-right: auto;
+}
+
+/* The seek bar: a hair of a track that thickens under the pointer, and a
+   thumb that shows only then. */
+mbx-seek-bar::part(slider) {
+  height: 2.25em;
+}
+
+mbx-seek-bar::part(track) {
+  height: 0.1875em;
+  border-radius: 0.1875em;
+  background: rgba(255, 255, 255, 0.28);
+  transition: height 0.15s;
+}
+
+mbx-seek-bar:hover::part(track),
+mbx-seek-bar[dragging]::part(track) {
+  height: 0.3125em;
+}
+
+mbx-seek-bar::part(thumb) {
+  width: 0.75em;
+  height: 0.75em;
+  margin: -0.375em 0 0 -0.375em;
+  transform: scale(0);
+  transition: transform 0.15s;
+}
+
+mbx-seek-bar:hover::part(thumb),
+mbx-seek-bar[dragging]::part(thumb) {
+  transform: scale(1);
+}
+
+/* The preview tile rises above the pane, not from inside it. */
+mbx-seek-bar::part(preview) {
+  margin-bottom: 0.7692em;
+  background: rgba(30, 32, 38, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* The volume sits beside play. Its slider has orientation="vertical" in
+   the markup, so it opens upward over the mute button (the player's
+   guide, chapter 03).
+
+   A workaround of the player. Wanted: the slider floats over the pane
+   with air under it, as the menus do. The player opens it flush on the
+   group's top edge, so the pointer never leaves the group on its way up,
+   and a margin there would close it. So the slider's own box has no
+   ground and keeps touching the group: its foot is padding the pointer
+   crosses, and the glass is on its slider part, above that. A length for
+   the gap, on the volume group, would be one line. */
+mbx-volume-slider {
+  height: 7em;
+  padding-bottom: 0.75em;
+  border-radius: 0;
+  background: none;
+}
+
+/* Glass like the menus, and near opaque for the same reason. */
+mbx-volume-slider::part(slider) {
+  border-radius: 0.75em;
+  background: rgba(30, 32, 38, 0.94);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+/* Air at both ends, so the thumb never touches the glass's edge. */
+mbx-volume-slider::part(rail) {
+  top: 1em;
+  bottom: 1em;
+}
+
+mbx-volume-slider::part(track) {
+  width: 0.1875em;
+}
+
+/* The menus are glass too. A blur inside the bar would blur the bar and
+   not the picture, so the popups are near opaque instead. */
+mbx-control-bar *::part(popup) {
+  margin-bottom: 0.8571em;
+  border-radius: 0.8571em;
+  background: rgba(30, 32, 38, 0.94);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 0.5em 1.5em rgba(0, 0, 0, 0.4);
+}
+
+/* The start button is a disc of the same glass. */
+mbx-start-button {
+  margin: -2.25em 0 0 -2.25em;
+}
+
+mbx-start-button::part(button) {
+  width: 4.5em;
+  height: 4.5em;
+  border-radius: 50%;
+  background: rgba(30, 32, 38, 0.55);
+  -webkit-backdrop-filter: blur(1.25em) saturate(1.6);
+  backdrop-filter: blur(1.25em) saturate(1.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+mbx-start-button::part(button):hover {
+  background: rgba(60, 64, 74, 0.7);
+  color: var(--mbx-text);
+}

@@ -1,0 +1,17 @@
+<!-- A light card for a stream without a picture. The title draws the artwork beside the name, the bar sits under it, and both are in flow: the card is as tall as its content. The title has `full`, so a compact player keeps the artwork and the show. The seek bar shows no picture: preview="none" leaves the time and the chapter in its preview, and scrub="false" keeps a drag from writing frames. -->
+<mattebox-player src="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8?filter=(type%3D%3D%22audio%22)" poster="https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/500px-Tos-poster.png" chapters="https://demo.mattebox.ch/chapters/tears-of-steel.vtt" crossorigin="anonymous" controls="custom">
+  <mbx-title full heading="Tears of Steel" subheading="Blender Studio, sound only" artwork="https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/500px-Tos-poster.png"></mbx-title>
+  <mbx-error-screen></mbx-error-screen>
+  <mbx-control-bar>
+    <mbx-current-time></mbx-current-time>
+    <mbx-seek-bar preview="none" scrub="false"></mbx-seek-bar>
+    <mbx-duration></mbx-duration>
+    <mbx-live-button></mbx-live-button>
+    <mbx-play-button></mbx-play-button>
+    <mbx-skip-button seconds="-10"></mbx-skip-button>
+    <mbx-skip-button seconds="30"></mbx-skip-button>
+    <mbx-spacer></mbx-spacer>
+    <mbx-volume></mbx-volume>
+    <mbx-speed-menu></mbx-speed-menu>
+  </mbx-control-bar>
+</mattebox-player>

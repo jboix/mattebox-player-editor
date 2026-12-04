@@ -10,6 +10,15 @@ describe('the streams', () => {
     expect(new Set(STREAMS.map((stream) => stream.url)).size).toBe(STREAMS.length);
   });
 
+  it('each say what they carry and what a title shows for them', () => {
+    for (const stream of STREAMS) {
+      expect(['video', 'audio']).toContain(stream.media);
+      expect(stream.heading).not.toBe('');
+      expect(stream.subheading).not.toBe('');
+    }
+    expect(STREAMS.some((stream) => stream.media === 'audio')).toBe(true);
+  });
+
   it('are found by URL', () => {
     const first = STREAMS[0];
     expect(first).toBeDefined();

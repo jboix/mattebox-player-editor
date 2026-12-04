@@ -1,0 +1,205 @@
+/*
+ * Tube: the bar of a video site. The seek bar runs across the box on its
+ * own row, red where it has played. The buttons sit under it in pills of
+ * dark glass, and each pill is a div of the page's own around the controls
+ * it groups.
+ */
+mattebox-player {
+  display: block;
+  --mbx-surface: #212121;
+  --mbx-text: #ffffff;
+  --mbx-muted: #aaaaaa;
+  --mbx-accent: #ff0033;
+  --mbx-radius: 0.5em;
+  --mbx-font: Roboto, "Segoe UI", system-ui, sans-serif;
+  /* The start button is a disc of its own, without the stock plate. */
+  --mbx-start-plate: none;
+}
+
+/* The bar has fade-children: it stays opaque while it hides, and each
+   child and the ground fade in its place, so a pill keeps its blur through
+   the fade (the player's guide, chapter 03). The shade is the ground's. */
+mbx-control-bar {
+  padding: 3em 0.75em 0.625em;
+  background: none;
+}
+
+mbx-control-bar::part(ground) {
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+}
+
+/* A pill: a row of controls on dark glass. The controls inside keep the
+   player they are in, so they work as they do in the bar itself. */
+.pill {
+  display: flex;
+  align-items: center;
+  height: 2.75em;
+  padding: 0 0.25em;
+  border-radius: 1.375em;
+  background: rgba(20, 20, 20, 0.55);
+  -webkit-backdrop-filter: blur(0.75em);
+  backdrop-filter: blur(0.75em);
+}
+
+.pill *::part(button) {
+  width: 2.25em;
+  height: 2.25em;
+  border-radius: 50%;
+  transition: background 0.15s;
+}
+
+.pill *::part(button):hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.pill *::part(icon) {
+  width: 1.5em;
+  height: 1.5em;
+}
+
+/* The clock reads "2:06 / 12:14": the slash is the page's, before the
+   duration. */
+.clock {
+  padding: 0 0.875em;
+  font-size: 0.875em;
+  /* The pill's own sizes are ems of the bar's text, not of this smaller one. */
+  height: 3.1429em;
+  border-radius: 1.5714em;
+}
+
+.clock mbx-duration {
+  color: var(--mbx-muted);
+}
+
+.clock mbx-duration::before {
+  content: "/";
+  margin: 0 0.3571em;
+}
+
+/* A compact player shows one time, the time left, in the duration's
+   place, and the slash has nothing before it. */
+mattebox-player[layout="compact"] .clock mbx-duration::before {
+  content: none;
+}
+
+/* Live is a pill of its own, and a workaround of the player. Wanted: a
+   pill goes when every control in it hides itself, as the live button
+   does on a film and the two times do on a live stream with nothing
+   behind it. The bar marks a group `collapsed` only while it collapses a
+   control inside it, so in a row that fits, the empty pill keeps its box.
+   The two pills follow the player's state instead. A bar that marked a
+   group whose controls are all `hidden`, as the guide's chapter 03 says it
+   does, would need neither rule. */
+mattebox-player:not([live]) .live,
+mattebox-player[live]:not([seekable]) .clock {
+  display: none;
+}
+
+.live mbx-live-button::part(button) {
+  width: auto;
+  padding: 0 0.75em;
+  border-radius: 1.5em;
+}
+
+/* The seek bar: edge to edge, a thin track that thickens under the
+   pointer, and a thumb that shows only then. */
+mbx-seek-bar::part(slider) {
+  height: 1.25em;
+}
+
+mbx-seek-bar::part(track) {
+  height: 0.1875em;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.3);
+  transition: height 0.1s;
+}
+
+mbx-seek-bar:hover::part(track),
+mbx-seek-bar[dragging]::part(track) {
+  height: 0.3125em;
+}
+
+mbx-seek-bar::part(thumb) {
+  width: 0.875em;
+  height: 0.875em;
+  margin: -0.4375em 0 0 -0.4375em;
+  background: var(--mbx-accent);
+  box-shadow: none;
+  transform: scale(0);
+  transition: transform 0.1s;
+}
+
+mbx-seek-bar:hover::part(thumb),
+mbx-seek-bar[dragging]::part(thumb) {
+  transform: scale(1);
+}
+
+mbx-seek-bar::part(preview) {
+  padding: 0.3077em;
+  border-radius: 0.9231em;
+  background: rgba(28, 28, 28, 0.92);
+}
+
+mbx-seek-bar::part(preview-image),
+mbx-seek-bar::part(preview-frame) {
+  border-radius: 0.6154em;
+}
+
+mbx-volume-slider::part(fill) {
+  background: var(--mbx-text);
+}
+
+mbx-volume-slider::part(track) {
+  height: 0.1875em;
+}
+
+/* The menus: dark, round, the chosen item marked with the accent. */
+.pill *::part(popup) {
+  margin-bottom: 1em;
+  padding: 0.5714em;
+  border-radius: 0.8571em;
+  background: rgba(28, 28, 28, 0.94);
+}
+
+.pill *::part(item) {
+  border-radius: 0.5714em;
+}
+
+/* The title sits at the top of the picture and goes with the bar. */
+mbx-title {
+  top: 0;
+  bottom: auto;
+  display: flex;
+  align-items: flex-start;
+  padding: 1em 1.25em 3em;
+  background: linear-gradient(rgba(0, 0, 0, 0.6), transparent);
+  transition: opacity 0.2s;
+}
+
+mattebox-player[idle] mbx-title {
+  opacity: 0;
+}
+
+/* The start button: a dark disc that turns red under the pointer. */
+mbx-start-button {
+  margin: -2.25em 0 0 -2.25em;
+}
+
+mbx-start-button::part(button) {
+  width: 4.5em;
+  height: 4.5em;
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.7);
+  color: var(--mbx-text);
+  transition: background 0.15s;
+}
+
+mbx-start-button::part(button):hover {
+  background: var(--mbx-accent);
+  color: var(--mbx-text);
+}
+
+mbx-start-button::part(icon) {
+  width: 2.5em;
+  height: 2.5em;
+}

@@ -1,0 +1,15 @@
+<!-- Sound alone as one black bar, after the audio only mode of the SRG SSR theme: no picture, and a row as wide as the page gives it. The times and the seek bar leave the seek row with slot="" and sit among the buttons. The speed shows as its value, and label-normal names the normal rate "1×" in the menu and on the button. layout="regular" fixes the size tier: a box this low is compact by its height, and a compact bar shows one time. The seek bar shows no picture: preview="none" leaves the time and the chapter in its preview, and scrub="false" keeps a drag from writing frames. -->
+<mattebox-player src="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8?filter=(type%3D%3D%22audio%22)" poster="https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Tos-poster.png/500px-Tos-poster.png" chapters="https://demo.mattebox.ch/chapters/tears-of-steel.vtt" crossorigin="anonymous" controls="custom" layout="regular">
+  <mbx-error-screen></mbx-error-screen>
+  <mbx-control-bar>
+    <mbx-play-button></mbx-play-button>
+    <mbx-skip-button seconds="-10"></mbx-skip-button>
+    <mbx-skip-button seconds="10"></mbx-skip-button>
+    <mbx-current-time slot=""></mbx-current-time>
+    <mbx-seek-bar slot="" preview="none" scrub="false"></mbx-seek-bar>
+    <mbx-duration slot=""></mbx-duration>
+    <mbx-live-button slot="" text="Live"></mbx-live-button>
+    <mbx-speed-menu label-normal="1×"></mbx-speed-menu>
+    <mbx-volume></mbx-volume>
+  </mbx-control-bar>
+</mattebox-player>

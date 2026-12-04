@@ -25,10 +25,10 @@
     <a class="home" href="https://mattebox.ch/"><img id="logo" class="logo" alt="Mattebox, the website"></a>
     <h1>Mattebox player editor</h1>
     <div class="tools" role="toolbar" aria-label="Editor actions">
-      <label class="field">
-        <span>Preset</span>
-        <select id="preset" aria-label="Preset"></select>
-      </label>
+      <span class="field">
+        <span aria-hidden="true">Preset</span>
+        <button type="button" id="preset-button" class="menu-button" aria-haspopup="dialog"></button>
+      </span>
       <label class="field">
         <span>Stream</span>
         <select id="stream" aria-label="Stream"></select>
@@ -72,6 +72,7 @@
             <span>Shape</span>
             <select id="ratio" aria-label="The shape the preview holds the player to"></select>
           </label>
+          <button type="button" id="pick" class="pick" aria-pressed="false">Pick a part</button>
         </div>
         <mbe-preview id="preview"></mbe-preview>
         <div class="pane-foot">
@@ -93,6 +94,8 @@
       </menu>
     </form>
   </dialog>
+
+  <mbe-preset-gallery id="gallery"></mbe-preset-gallery>
 
   <script type="module" src="/src/main.ts"></script>
 </body>

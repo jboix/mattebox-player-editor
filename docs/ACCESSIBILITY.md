@@ -9,12 +9,13 @@ the player's controls hard to see, and the editor does not warn you.
 
 ## How it is checked
 
-- axe-core checks the built page for WCAG 2.0, 2.1 and 2.2 A and AA, in the light and the dark scheme, in Chromium: as it loads, on the player.html tab, with the Theme and View menus open and with the confirm dialog open. It checks the preview player too.
+- axe-core checks the built page for WCAG 2.0, 2.1 and 2.2 A and AA, in the light and the dark scheme, in Chromium: as it loads, on the player.html tab, with the Theme and View menus open, with the preset gallery open, while the picker is on and with the confirm dialog open. It checks the preview player too.
 - Biome's accessibility lint rules run on the code.
 
 ## What the editor does
 
 - The menus, tabs and split view have names and states that a screen reader reads.
+- The preset gallery is a modal dialog. Each card is a button with the preset's name, kind and description, and the arrow keys move between cards.
 - A visible focus ring shows on keyboard focus.
 - The code colours and line numbers have a contrast of at least 4.5:1 in both schemes.
 - The page follows the system's light or dark setting.
@@ -25,6 +26,8 @@ the player's controls hard to see, and the editor does not warn you.
 
 - axe-core finds part of the WCAG issues, about 57% by its maker Deque's count. The rest needs a review by hand, which has not been done.
 - The editor does not check the contrast of the theme you write.
+- The part picker needs a pointer. A keyboard turns it on and off, and cannot point at a part. The part names are in the player's guide.
+- The gallery's screenshots have no text alternative. The description under each one says what the preset looks like.
 - In a code editor, Tab inserts a tab instead of moving focus, as Monaco does by default. Monaco's accessibility help shows how to change it.
 - VoiceOver, NVDA and JAWS have not been tested by hand.
 - The preview has the player's limitations. The player's [accessibility statement](https://github.com/jboix/mattebox-player/blob/main/docs/ACCESSIBILITY.md) lists them.

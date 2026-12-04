@@ -1,0 +1,259 @@
+/*
+ * Broadcast: a broadcaster's player, after the SRG SSR theme of Pillarbox.
+ * The times sit at the ends of the seek bar, which is dark red where it has
+ * played. The start button is a red disc. The menus are near black, with
+ * tall rows. A compact box (the player's own `layout`
+ * tier) dims the picture and moves play and the skips to its middle, where
+ * a tap on the picture hides and shows them.
+ */
+mattebox-player {
+  display: block;
+  --mbx-surface: #141411;
+  --mbx-text: #ffffff;
+  --mbx-muted: #b8b6ad;
+  --mbx-accent: #e31f2b;
+  --mbx-live: #ff6669;
+  --mbx-radius: 0.25em;
+  --mbx-font: "SRG SSR Type Text", "Helvetica Neue", Arial, sans-serif;
+  /* The red has no contrast as a focus ring, so the ring has its own colour. */
+  --mbx-focus: #78aeda;
+  --mbx-popup: #141411;
+  --mbx-track: rgba(255, 255, 255, 0.24);
+  /* The start button is a disc of its own, without the stock plate. */
+  --mbx-start-plate: none;
+}
+
+/* The foot: a shade that is dark from a third of its height down. */
+mbx-control-bar {
+  padding: 3.5em 2em 0.5em;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.6) 35%);
+}
+
+mbx-control-bar::part(buttons-row) {
+  margin-top: 0;
+}
+
+/* A glyph dims a little under the pointer, and nothing else moves. */
+mbx-control-bar *::part(button):hover {
+  color: #dadad2;
+}
+
+/* The times: a column each, as wide as the longest reading. */
+mbx-current-time,
+mbx-duration {
+  min-width: 4.5em;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Live is a label, grey behind the edge and red at it. The dot goes. */
+mbx-live-button::part(button) {
+  height: auto;
+  padding: 0.1429em 0.4286em;
+  border-radius: 0.1429em;
+  background: #6b6960;
+  font-size: 0.875em;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 1;
+}
+
+mbx-live-button[at-edge]::part(button) {
+  background: var(--mbx-live);
+}
+
+mbx-live-button::part(dot) {
+  display: none;
+}
+
+/* The seek bar: a rounded track, pale where it has buffered, dark red
+   where it has played, a white thumb. */
+mbx-seek-bar::part(track) {
+  border-radius: 1em;
+}
+
+mbx-seek-bar::part(buffered-range) {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+mbx-seek-bar::part(fill) {
+  background: #af001e;
+}
+
+mbx-seek-bar::part(thumb) {
+  width: 1.125em;
+  height: 1.125em;
+  margin: -0.5625em 0 0 -0.5625em;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+/* The preview is a white label with black text. */
+mbx-seek-bar::part(preview) {
+  padding: 0.2857em;
+  border-radius: 0.2857em;
+  background: #ffffff;
+  color: #000000;
+  font-size: 0.875em;
+  font-weight: 500;
+}
+
+mbx-volume-slider::part(fill) {
+  background: #ffffff;
+}
+
+/* The menus: near black, round, tall rows. The chosen row is bold. */
+mbx-control-bar *::part(popup) {
+  min-width: 17.5em;
+  margin-bottom: 0.25em;
+  padding: 0.5em 0;
+  border-radius: 0.5em;
+  font-size: 1em;
+}
+
+mbx-control-bar *::part(item) {
+  min-height: 3em;
+  padding: 0 1.5em 0 3.5em;
+  border-radius: 0;
+}
+
+mbx-control-bar *::part(item):hover {
+  background: #2e2d29;
+}
+
+mbx-control-bar *::part(checked) {
+  background: none;
+  font-weight: 700;
+}
+
+/* The chosen row's dot moves in with the rows' inset. */
+mbx-control-bar *::part(checked)::before {
+  left: 1.5em;
+}
+
+/* The menu's name and the way back keep the rows' inset. */
+mbx-control-bar *::part(title),
+mbx-control-bar *::part(back-item) {
+  margin: -0.6154em 0 0.6154em;
+}
+
+/* The start button: a red disc, darker under the pointer. */
+mbx-start-button {
+  margin: -2em 0 0 -2em;
+}
+
+mbx-start-button::part(button) {
+  width: 4em;
+  height: 4em;
+  border-radius: 50%;
+  background: var(--mbx-accent);
+  color: #ffffff;
+  transition: background 0.25s;
+}
+
+mbx-start-button::part(button):hover {
+  background: #c91024;
+  color: #ffffff;
+}
+
+mbx-start-button::part(icon) {
+  width: 2.25em;
+  height: 2.25em;
+}
+
+/* AirPlay sits in the top right corner of the picture, out of the row.
+   The bar is the nearest positioned box, so the corner is found from it. */
+mbx-airplay-button {
+  position: absolute;
+  top: 0.5em;
+  right: 2em;
+}
+
+/*
+ * The compact tier. The bar covers the whole picture and dims it, and
+ * takes no pointer itself, so a click or a tap falls through to the video;
+ * its controls take theirs back. Play and the skips leave the row for the
+ * middle of the picture: a slotted child is placed against the bar, the
+ * nearest positioned box.
+ */
+mattebox-player[layout="compact"] mbx-control-bar {
+  top: 0;
+  justify-content: flex-end;
+  padding: 0 0.75em 0.25em;
+  background: rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+mattebox-player[layout="compact"] mbx-control-bar > * {
+  pointer-events: auto;
+}
+
+/* A hidden bar hides its controls from the pointer too. */
+mattebox-player[layout="compact"] mbx-control-bar[idle] > * {
+  pointer-events: none;
+}
+
+mattebox-player[layout="compact"] mbx-play-button,
+mattebox-player[layout="compact"] mbx-skip-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+
+mattebox-player[layout="compact"] mbx-skip-button[seconds^="-"] {
+  margin-left: -5.25em;
+}
+
+mattebox-player[layout="compact"] mbx-skip-button:not([seconds^="-"]) {
+  margin-left: 5.25em;
+}
+
+mattebox-player[layout="compact"] mbx-play-button::part(button) {
+  width: 4em;
+  height: 4em;
+}
+
+mattebox-player[layout="compact"] mbx-play-button::part(icon) {
+  width: 2.75em;
+  height: 2.75em;
+}
+
+mattebox-player[layout="compact"] mbx-skip-button::part(button) {
+  width: 3em;
+  height: 3em;
+}
+
+mattebox-player[layout="compact"] mbx-skip-button::part(icon) {
+  width: 2em;
+  height: 2em;
+}
+
+/* The play button in the middle does the start button's job, and the ring
+   turns around it. */
+mattebox-player[layout="compact"] mbx-start-button {
+  display: none;
+}
+
+mattebox-player[layout="compact"] mbx-spinner {
+  width: 5em;
+  height: 5em;
+  margin: -2.5em 0 0 -2.5em;
+}
+
+mattebox-player[layout="compact"] mbx-current-time,
+mattebox-player[layout="compact"] mbx-duration {
+  min-width: 3.5em;
+  font-size: 0.75em;
+}
+
+mattebox-player[layout="compact"] mbx-airplay-button {
+  right: 0.5em;
+}
+
+/* A compact player's menu is a sheet from the foot, and the rows keep
+   their room. */
+mattebox-player[layout="compact"] mbx-control-bar *::part(popup) {
+  border-radius: 0.5em 0.5em 0 0;
+}

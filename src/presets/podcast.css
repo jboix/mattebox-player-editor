@@ -1,0 +1,190 @@
+/*
+ * Podcast: a light card for a stream without a picture. The artwork and
+ * the name are the title element's own, the buttons are rings, and the
+ * seek bar is a thick line. The stock controls are drawn for a dark
+ * picture, and five tokens recolour them for a light ground (the player's
+ * guide, chapter 03).
+ *
+ * Nothing here is laid over a picture. The title and the bar are in flow,
+ * one under the other, so the player is as tall as they are.
+ */
+mattebox-player {
+  display: block;
+  background: #e8e5de;
+  --mbx-surface: #17171a;
+  --mbx-text: #17171a;
+  --mbx-muted: #6d6a64;
+  --mbx-accent: #17171a;
+  --mbx-popup: #ffffff;
+  --mbx-track: #dcd9d1;
+  --mbx-tint: rgba(23, 23, 26, 0.1);
+  --mbx-line: rgba(23, 23, 26, 0.1);
+  --mbx-radius: 999px;
+  --mbx-font: "Helvetica Neue", Inter, Arial, sans-serif;
+}
+
+/* The player's guide gives this rule for sound alone (chapter 03): the
+   video keeps playing and takes no room. */
+mattebox-player > video {
+  height: 0;
+}
+
+/* The card is two elements, one on the other: the title is its top and
+   the bar its foot. */
+mbx-title,
+mbx-control-bar {
+  position: static;
+  flex: none;
+  align-self: center;
+  box-sizing: border-box;
+  width: min(100% - 2.5em, 26em);
+  background: #faf9f6;
+}
+
+/* The title, shown in every state: the artwork a square at the left, the
+   show over the name at its right. The markup writes `full` on it, so a
+   compact player keeps the artwork and the show. */
+mbx-title {
+  display: flex;
+  align-items: center;
+  margin-top: 1.25em;
+  padding: 1.25em 1.25em 0.75em;
+  border-radius: 1.25em 1.25em 0 0;
+  color: var(--mbx-text);
+  text-shadow: none;
+}
+
+mbx-title::part(artwork) {
+  width: 5.5em;
+  height: 5.5em;
+  max-width: none;
+  margin-right: 1em;
+  border-radius: 0.875em;
+  box-shadow: 0 0.25em 0.75em rgba(0, 0, 0, 0.18);
+}
+
+mbx-title::part(text) {
+  flex-direction: column-reverse;
+}
+
+mbx-title::part(heading) {
+  font-size: 1.2857em;
+  font-weight: 700;
+}
+
+mbx-title::part(subheading) {
+  margin: 0 0 0.25em;
+  color: var(--mbx-muted);
+}
+
+/* The bar never hides. The buttons come first and the seek bar under
+   them, so the rows swap. */
+mbx-control-bar {
+  margin-bottom: 1.25em;
+  padding: 0.25em 1.25em 1em;
+  border-radius: 0 0 1.25em 1.25em;
+  box-shadow: 0 1.5em 2.5em -1.5em rgba(0, 0, 0, 0.35);
+}
+
+mbx-control-bar[idle] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+mbx-control-bar::part(buttons-row) {
+  order: -1;
+  margin-top: 0;
+  margin-bottom: 0.5em;
+}
+
+/* The buttons are rings. Play is the large one. */
+mbx-play-button::part(button),
+mbx-skip-button::part(button) {
+  width: 2.875em;
+  height: 2.875em;
+  border: 1.5px solid #b9b6ae;
+  opacity: 1;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+mbx-play-button::part(button) {
+  width: 4.25em;
+  height: 4.25em;
+  border: 3px solid #b9b6ae;
+}
+
+mbx-play-button::part(button):hover,
+mbx-skip-button::part(button):hover {
+  border-color: var(--mbx-text);
+  background: #efede7;
+}
+
+mbx-play-button {
+  margin-right: 0.75em;
+}
+
+mbx-play-button::part(icon) {
+  width: 2.75em;
+  height: 2.75em;
+}
+
+/* The seek bar: a thick line, pale ahead and black behind, a black
+   thumb. */
+mbx-seek-bar::part(track),
+mbx-volume-slider::part(track) {
+  height: 0.375em;
+  border-radius: 999px;
+}
+
+mbx-seek-bar::part(thumb),
+mbx-volume-slider::part(thumb) {
+  width: 1.125em;
+  height: 1.125em;
+  margin: -0.5625em 0 0 -0.5625em;
+  background: var(--mbx-text);
+  box-shadow: none;
+}
+
+mbx-seek-bar::part(hover) {
+  background: var(--mbx-muted);
+}
+
+mbx-seek-bar::part(preview) {
+  padding: 0.3077em 0.7692em;
+  color: #faf9f6;
+}
+
+mbx-current-time,
+mbx-duration {
+  font:
+    500 0.8125em / 1 ui-monospace,
+    "JetBrains Mono",
+    monospace;
+  color: var(--mbx-muted);
+}
+
+/* The volume slider is always unfolded: the card has the room. */
+mbx-volume-slider {
+  width: 5em;
+  opacity: 1;
+}
+
+/* The names over the buttons are light text on the dark surface. */
+mbx-control-bar *::part(button)::after {
+  color: #faf9f6;
+}
+
+/* The speed menu: a light popup, coloured by the tokens above. */
+mbx-speed-menu::part(popup) {
+  border-radius: 1em;
+  color: var(--mbx-text);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 0.75em 2em rgba(0, 0, 0, 0.22);
+}
+
+mbx-speed-menu::part(item) {
+  border-radius: 0.7143em;
+}

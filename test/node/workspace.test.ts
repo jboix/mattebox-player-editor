@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DEFAULT_PRESET } from '../../src/presets/index.js';
+import { readSource, withSource } from '../../src/markup.js';
+import { DEFAULT_PRESET, type Preset, presetById } from '../../src/presets/index.js';
+import { STREAMS } from '../../src/streams.js';
 import {
   asWorkspace,
   clearWorkspace,
@@ -8,6 +10,7 @@ import {
   loadWorkspace,
   saveWorkspace,
   WORKSPACE_KEY,
+  withPreset,
 } from '../../src/workspace.js';
 import { MemoryStorage } from './memory-storage.js';
 
@@ -75,5 +78,51 @@ describe('the workspace', () => {
     expect(loadWorkspace(broken)).toBeNull();
     expect(() => saveWorkspace(broken, defaultWorkspace())).not.toThrow();
     expect(() => clearWorkspace(broken)).not.toThrow();
+  });
+});
+
+describe('withPreset', () => {
+  const podcast = presetById('podcast') as Preset;
+  const reel = presetById('reel') as Preset;
+  const live = STREAMS.find((stream) => stream.label === 'Live with DVR');
+  const audio = STREAMS.find((stream) => stream.media === 'audio');
+
+  it('replaces both documents and names the preset', () => {
+    const next = withPreset(defaultWorkspace(), reel);
+    expect(next.preset).toBe('reel');
+    expect(next.css).toBe(reel.css);
+    expect(isPristine(next)).toBe(true);
+  });
+
+  it('keeps a stream of the kind the preset is drawn for', () => {
+    expect(live).toBeDefined();
+    if (live === undefined) return;
+    const on = { ...defaultWorkspace(), html: withSource(DEFAULT_PRESET.html, live) };
+    const next = withPreset(on, reel);
+    expect(readSource(next.html)?.url).toBe(live.url);
+    expect(next.html).toContain('<mbx-seek-bar>');
+  });
+
+  it("takes the preset's own stream when the one that plays is of the other kind", () => {
+    expect(audio).toBeDefined();
+    if (audio === undefined) return;
+    // A picture under a preset drawn for sound alone.
+    const card = withPreset(defaultWorkspace(), podcast);
+    expect(readSource(card.html)?.url).toBe(audio.url);
+    expect(isPristine(card)).toBe(true);
+    // And sound alone under a preset drawn for a picture.
+    const back = withPreset(card, reel);
+    expect(readSource(back.html)?.url).toBe(readSource(reel.html)?.url);
+  });
+
+  it("keeps a URL of the page's own under any preset", () => {
+    const mine = { url: 'https://mine.example/film.m3u8' };
+    const on = { ...defaultWorkspace(), html: withSource(DEFAULT_PRESET.html, mine) };
+    expect(readSource(withPreset(on, podcast).html)?.url).toBe(mine.url);
+  });
+
+  it("uses the preset's markup as it is when the documents name no source", () => {
+    const none = { ...defaultWorkspace(), html: '<p>nothing</p>' };
+    expect(withPreset(none, reel).html).toBe(reel.html);
   });
 });

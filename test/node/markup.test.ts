@@ -101,3 +101,58 @@ describe('withSource', () => {
     );
   });
 });
+
+describe('the title', () => {
+  const titled = `<mattebox-player src="https://a.example/x.m3u8" controls="custom">
+  <mbx-title heading="One &amp; only" subheading="A show" artwork="https://a.example/art.png"></mbx-title>
+</mattebox-player>
+`;
+
+  it('is read with the source', () => {
+    expect(readSource(titled)).toEqual({
+      url: 'https://a.example/x.m3u8',
+      heading: 'One & only',
+      subheading: 'A show',
+    });
+  });
+
+  it('takes the heading, the subheading and the poster of a new source', () => {
+    const next = withSource(titled, {
+      url: 'https://b.example/y.m3u8',
+      poster: 'https://b.example/poster.png',
+      heading: 'Two "quoted"',
+      subheading: 'Another show',
+    });
+    expect(next).toContain('heading="Two &quot;quoted&quot;"');
+    expect(next).toContain('subheading="Another show"');
+    expect(next).toContain('artwork="https://b.example/poster.png"');
+    expect(readSource(next)?.heading).toBe('Two "quoted"');
+  });
+
+  it('keeps what the source does not say, and drops the artwork of a source without a poster', () => {
+    const next = withSource(titled, { url: 'https://b.example/y.m3u8' });
+    expect(next).toContain('heading="One &amp; only"');
+    expect(next).toContain('subheading="A show"');
+    expect(next).not.toContain('artwork=');
+    expect(next).toContain('<mbx-title heading=');
+  });
+
+  it('adds no attribute the title does not carry', () => {
+    const bare = '<mattebox-player src="a"><mbx-title heading="Old"></mbx-title></mattebox-player>';
+    const next = withSource(bare, {
+      url: 'b',
+      poster: 'https://b.example/poster.png',
+      heading: 'New',
+      subheading: 'Line',
+    });
+    expect(next).toContain('<mbx-title heading="New"></mbx-title>');
+    const empty = '<mattebox-player src="a"><mbx-title></mbx-title></mattebox-player>';
+    expect(withSource(empty, { url: 'b', heading: 'New' })).toContain('<mbx-title></mbx-title>');
+  });
+
+  it('leaves a markup without a title as it was', () => {
+    const next = withSource(markup, { url: 'https://b.example/y.m3u8', heading: 'New' });
+    expect(next).not.toContain('mbx-title');
+    expect(readSource(next)).toEqual({ url: 'https://b.example/y.m3u8' });
+  });
+});

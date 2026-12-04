@@ -1,112 +1,180 @@
 /*
- * Phone: the play button in the middle of the picture with a skip on
- * each side, and a thin bar at the bottom: the seek bar on its own row,
- * the time left, live, picture in picture and fullscreen on the row under it.
- * A very narrow box keeps the play button and drops the skips. The cluster comes and goes with the bar. Hold
- * the preview to 9:16 to see it as a phone would.
+ * Phone: a shade over the whole picture, play and the skips in its middle,
+ * the title at the top, the seek bar and three buttons at the foot. A tap
+ * on the picture hides all of it and the next tap brings it back, which is
+ * the bar's own handling of a finger (the player's guide, chapter 03,
+ * "Click and tap on the video"). The bar has click-shows in the markup, so
+ * a mouse click does the same and never plays or pauses.
+ * Hold the preview to 9:16 to see it as a phone would.
  */
 mattebox-player {
   display: block;
   /* The skips below go by a container query on the player's width. */
   container-type: inline-size;
-  --mbx-surface: #000000;
+  --mbx-surface: #16161a;
   --mbx-text: #ffffff;
-  --mbx-muted: #b3b8bd;
+  --mbx-muted: #b9bec6;
   --mbx-accent: #ffffff;
   --mbx-radius: 999px;
 }
 
-/* The cluster is an element of the page's own inside the player, placed
-   over the picture. It takes the player's text colour, since it inherits
-   the page's and not the bar's. The bar sets `idle` on the player as well
-   as on itself, so the cluster can follow it. */
-.cluster {
+/* The shade is an element of the page's own. It takes no pointer, so a tap
+   goes through it to the video. The bar sets `idle` on the player as well
+   as on itself, and everything of the page's follows that one attribute. */
+.shade {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.middle,
+.corner {
+  position: absolute;
   display: flex;
   align-items: center;
-  transform: translate(-50%, -50%);
+  /* These inherit the page's colour, not the bar's. */
   color: var(--mbx-text);
-  transition: opacity 0.2s;
+  transition: opacity 0.25s;
 }
 
-/* 1.75em between the buttons, as margins on the middle one: flex gap needs
-   Chromium 84. The play button stays centred when the skips go. */
-.cluster mbx-play-button {
-  margin: 0 1.75em;
+.middle {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }
 
-mattebox-player[idle] .cluster {
+.corner {
+  top: 0.375em;
+  right: 0.5em;
+}
+
+mattebox-player[idle] .shade,
+mattebox-player[idle] .middle,
+mattebox-player[idle] .corner {
   opacity: 0;
+}
+
+mattebox-player[idle] .middle,
+mattebox-player[idle] .corner {
   pointer-events: none;
 }
 
-/* Below 250px the cluster would touch the edges, so the skips go and the
+/* Nothing but the picture and the error screen shows over an error, and
+   the page's own elements are not the player's to hide. */
+mattebox-player[error] .shade,
+mattebox-player[error] .middle,
+mattebox-player[error] .corner,
+mattebox-player[blocked] .shade,
+mattebox-player[blocked] .middle,
+mattebox-player[blocked] .corner {
+  display: none;
+}
+
+/* 1.5em between the buttons, as margins on the middle one: flex gap needs
+   Chromium 84. The play button stays centred when the skips go. */
+.middle mbx-play-button {
+  margin: 0 1.5em;
+}
+
+.middle mbx-play-button::part(button) {
+  width: 4.5em;
+  height: 4.5em;
+  opacity: 1;
+}
+
+.middle mbx-play-button::part(icon) {
+  width: 3.25em;
+  height: 3.25em;
+}
+
+.middle mbx-skip-button::part(button) {
+  width: 3.25em;
+  height: 3.25em;
+}
+
+.middle mbx-skip-button::part(icon) {
+  width: 2.25em;
+  height: 2.25em;
+}
+
+/* A press shows under the finger: a disc that fades. */
+.middle *::part(button),
+.corner *::part(button) {
+  transition: background 0.3s;
+}
+
+.middle *::part(button):active,
+.corner *::part(button):active {
+  background: rgba(255, 255, 255, 0.25);
+  transition: none;
+}
+
+/* Below 250px the three would touch the edges, so the skips go and the
    play button stays alone in the middle. Chromium 76 drops the rule and
    keeps the skips, which fit a TV. */
 @container (width < 250px) {
-  .cluster mbx-skip-button {
+  .middle mbx-skip-button {
     display: none;
   }
 
-  .cluster mbx-play-button {
+  .middle mbx-play-button {
     margin: 0;
   }
 }
 
-/* The backdrops are heavy enough that the picture does not show through. */
-.cluster mbx-play-button::part(button) {
-  width: 4.75em;
-  height: 4.75em;
-  background: rgba(0, 0, 0, 0.7);
-  border: 2px solid rgba(255, 255, 255, 0.8);
+/* The ring turns around the play button, not over it. */
+mbx-spinner {
+  width: 5.5em;
+  height: 5.5em;
+  margin: -2.75em 0 0 -2.75em;
 }
 
-.cluster mbx-play-button::part(icon) {
-  width: 2.5em;
-  height: 2.5em;
+/* The title is one line at the top at any size, beside the corner's two
+   buttons, and it goes with the rest. The shade is the scrim, so the
+   title's own band goes. */
+mbx-title {
+  top: 0;
+  bottom: auto;
+  display: flex;
+  align-items: flex-start;
+  padding: 1em 6.5em 0 1em;
+  background: none;
+  transition: opacity 0.25s;
 }
 
-.cluster mbx-skip-button::part(button) {
-  width: 3.25em;
-  height: 3.25em;
-  background: rgba(0, 0, 0, 0.7);
+mattebox-player[idle] mbx-title {
+  opacity: 0;
 }
 
-.cluster mbx-skip-button::part(icon) {
-  width: 1.75em;
-  height: 1.75em;
+mbx-title::part(heading) {
+  font-size: 1.1429em;
 }
 
-/* A thin bar: the seek bar alone on its row, the time and live at the
-   left of the row under it, two buttons at its right. */
+/* The foot: the times at the ends of the seek row, three buttons under it.
+   The shade is the scrim, so the bar's own fade goes. */
 mbx-control-bar {
-  padding: 1.5em 0.75em 0.375em;
+  padding: 0 0.75em 0.5em;
+  background: none;
+  transition: opacity 0.25s;
 }
 
 mbx-control-bar::part(buttons-row) {
-  margin-top: 0;
+  margin-top: -0.25em;
 }
 
-/* The seek bar's rail sits 0.5em inside its slider, room for the thumb to
-   overhang, so the time takes the same inset to start where the track
-   starts. The row starts 0.25em out, for the buttons' margins, so 0.75em of
-   the player's size, which is 1em of this smaller text. */
-mbx-remaining-time {
-  margin-left: 1em;
-  font-size: 0.75em;
+mbx-current-time,
+mbx-duration {
+  font-size: 0.8125em;
 }
 
 mbx-seek-bar::part(track) {
   height: 0.1875em;
-}
-
-/* The radius token is a pill, which the seek bar's tooltip should not be:
-   a chapter title in a pill runs into the curve. */
-mbx-seek-bar::part(preview) {
-  padding: 0.4615em 0.9231em;
-  border-radius: 0.9231em;
+  background: rgba(255, 255, 255, 0.3);
 }
 
 mbx-seek-bar::part(thumb) {
@@ -115,8 +183,17 @@ mbx-seek-bar::part(thumb) {
   margin: -0.4375em 0 0 -0.4375em;
 }
 
-mbx-pip-button::part(button),
-mbx-fullscreen-button::part(button) {
-  width: 2.25em;
-  height: 2.25em;
+/* The radius token is a pill, which a popup, its items and the seek bar's
+   tooltip should not be: a chapter title in a pill runs into the curve. */
+mbx-seek-bar::part(preview) {
+  padding: 0.4615em 0.9231em;
+  border-radius: 0.9231em;
+}
+
+mbx-control-bar *::part(popup) {
+  border-radius: 1em;
+}
+
+mbx-control-bar *::part(item) {
+  border-radius: 0.7143em;
 }

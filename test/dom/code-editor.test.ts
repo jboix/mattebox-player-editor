@@ -18,6 +18,8 @@ function fakeMonaco() {
       return { state: this.viewStates };
     },
     restoreViewState: vi.fn(),
+    setPosition: vi.fn(),
+    revealPositionInCenter: vi.fn(),
     updateOptions(options: Record<string, unknown>) {
       Object.assign(this.options, options);
     },
@@ -36,6 +38,12 @@ function fakeMonaco() {
     },
     monaco: {
       Uri: { parse: (uri: string) => uri },
+      Range: class {
+        readonly at: readonly number[];
+        constructor(...at: number[]) {
+          this.at = at;
+        }
+      },
       editor: {
         create: vi.fn((_container: HTMLElement, options: Record<string, unknown>) => {
           Object.assign(editor.options, options);
@@ -52,6 +60,23 @@ function fakeMonaco() {
             setValue(next: string) {
               this.value = next;
               for (const listener of listeners) listener();
+            },
+            getLineCount() {
+              return this.value.split('\n').length;
+            },
+            getLineMaxColumn(line: number) {
+              return (this.value.split('\n')[line - 1] ?? '').length + 1;
+            },
+            getValueLength() {
+              return this.value.length;
+            },
+            getPositionAt(offset: number) {
+              return { offset };
+            },
+            /** An edit at the end, which is the only one the element makes. */
+            pushEditOperations(_before: unknown, edits: Array<{ text: string }>) {
+              for (const edit of edits) this.value += edit.text;
+              if (editor.model === this) for (const listener of listeners) listener();
             },
           };
           return model;
@@ -124,6 +149,24 @@ describe('<mbe-code-editor>', () => {
     element.open('css', 'css', 'c { }');
     expect(changes).toHaveLength(1);
     expect(element.value('css')).toBe('c { }');
+  });
+
+  it('appends to a document as an edit, puts it up, and places the caret', () => {
+    const changes: Array<{ id: string; value: string }> = [];
+    element.addEventListener('document-change', (event) => {
+      changes.push((event as CustomEvent<{ id: string; value: string }>).detail);
+    });
+    element.open('css', 'css', 'a { }');
+    element.open('html', 'html', '<p>');
+    element.show('html');
+    element.appendText('css', '\nb {\n  \n}\n', 3);
+    expect(element.active).toBe('css');
+    expect(element.value('css')).toBe('a { }\nb {\n  \n}\n');
+    expect(changes).toEqual([{ id: 'css', value: 'a { }\nb {\n  \n}\n' }]);
+    // Three characters before the end: the rule's empty line.
+    expect(fake.editor.setPosition).toHaveBeenLastCalledWith({ offset: 12 });
+    expect(fake.editor.focus).toHaveBeenCalled();
+    expect(() => element.appendText('json', 'x')).toThrow('json is not open');
   });
 
   it('follows the room', () => {

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { readSource } from '../../src/markup.js';
 import { DEFAULT_PRESET, PRESETS, presetById } from '../../src/presets/index.js';
+import { streamByUrl } from '../../src/streams.js';
+import { RATIOS } from '../../src/ui-state.js';
 
 /**
  * The names the player's elements carry, from `docs/guide/03-the-element.md`
@@ -18,6 +21,7 @@ const PARTS = new Set([
   'row',
   'seek-row',
   'buttons-row',
+  'ground',
   'slider',
   'rail',
   'track',
@@ -115,6 +119,8 @@ const TAGS = new Set([
   'mbx-quality-menu',
   'mbx-audio-menu',
   'mbx-subtitles-menu',
+  'mbx-video-menu',
+  'mbx-settings-menu',
   'mbx-drm-badge',
   'mbx-marker-button',
   'mbx-diagnostics',
@@ -135,6 +141,15 @@ const TOKENS = new Set([
   '--mbx-menu-max-height',
   '--mbx-blocked',
   '--mbx-tooltip',
+  '--mbx-spot',
+  '--mbx-start-plate',
+  '--mbx-focus',
+  '--mbx-popup',
+  '--mbx-track',
+  '--mbx-tint',
+  '--mbx-line',
+  '--mbx-progress',
+  '--mbx-buffered',
   '--mbx-mono',
   '--mbx-chart-1',
   '--mbx-chart-2',
@@ -160,6 +175,32 @@ describe('the presets', () => {
     expect(DEFAULT_PRESET.id).toBe('default');
     expect(presetById('reel')?.name).toBe('Reel');
     expect(presetById('none')).toBeUndefined();
+  });
+
+  it.each(PRESETS.map((preset) => [preset.id, preset] as const))(
+    '%s says what it is drawn for, in a shape the preview has, with a screenshot',
+    (_id, preset) => {
+      expect(['video', 'audio']).toContain(preset.media);
+      expect(RATIOS as readonly string[]).toContain(preset.shape);
+      expect(preset.shows.length).toBeGreaterThan(0);
+      // `npm run previews` writes the screenshot.
+      expect(preset.preview).toMatch(new RegExp(`${preset.id}[^/]*\\.jpg`));
+    },
+  );
+
+  it.each(PRESETS.map((preset) => [preset.id, preset] as const))(
+    "%s plays one of the toolbar's streams, of the kind it is drawn for",
+    (_id, preset) => {
+      const source = readSource(preset.html);
+      const stream = streamByUrl(source?.url ?? '');
+      expect(stream).toBeDefined();
+      expect(stream?.media).toBe(preset.media);
+    },
+  );
+
+  it('offers a preset for a picture and one for sound alone', () => {
+    expect(PRESETS.some((preset) => preset.media === 'video')).toBe(true);
+    expect(PRESETS.some((preset) => preset.media === 'audio')).toBe(true);
   });
 
   it.each(PRESETS.map((preset) => [preset.id, preset] as const))(

@@ -98,6 +98,29 @@ export class MbeCodeEditor extends HTMLElement {
     return opened.model.getValue();
   }
 
+  /**
+   * Adds text at the end of a document, as an edit the pane can undo, puts
+   * the document up and the caret `back` characters before its end. The
+   * edit is reported like a keystroke, as `document-change`.
+   */
+  appendText(id: string, text: string, back = 0): void {
+    const opened = this.opened.get(id);
+    if (opened === undefined) throw new Error(`${id} is not open`);
+    this.show(id);
+    const { model } = opened;
+    const line = model.getLineCount();
+    const column = model.getLineMaxColumn(line);
+    model.pushEditOperations(
+      [],
+      [{ range: new monaco.Range(line, column, line, column), text }],
+      () => null,
+    );
+    const caret = model.getPositionAt(Math.max(0, model.getValueLength() - back));
+    this.editor?.setPosition(caret);
+    this.editor?.revealPositionInCenter(caret);
+    this.editor?.focus();
+  }
+
   /** Light or dark, to follow the page. */
   set theme(dark: boolean) {
     this.dark = dark;
