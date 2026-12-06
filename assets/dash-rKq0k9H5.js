@@ -1,0 +1,1 @@
+import{t as e}from"./define-CTR2i3zp.js";import{o as t}from"./live-shared-CQd8gqL4.js";import{t as n}from"./dash-DYoybcxt.js";var r=e(`dash`,()=>[...n(),...t()]);export{r as default};
