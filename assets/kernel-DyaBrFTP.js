@@ -1,1 +1,0 @@
-import{t as e}from"./define-CTR2i3zp.js";var t=e(`kernel`,()=>[]);export{t as default};
