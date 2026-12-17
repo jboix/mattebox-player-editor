@@ -1,0 +1,52 @@
+name: Migrate Biome config
+
+# Dependabot changes only the manifest and the lockfile. A new version of
+# Biome leaves `biome.json` on the schema of the version before, and Biome
+# reports the mismatch on every run.
+#
+# This workflow runs `biome migrate` on Dependabot's branch and keeps the
+# config as an artifact. It runs the updated dependencies, so it holds no
+# secret and cannot push. The Commit Biome config workflow takes the artifact
+# from here and commits it.
+on:
+  push:
+    branches:
+      - 'dependabot/npm_and_yarn/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  migrate:
+    # Only Dependabot's own pushes. The regen bot's commit lands on the same
+    # branch, and its config is current by construction.
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Setup Node.js environment
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - name: Install dependencies
+        env:
+          HUSKY: '0'
+        run: npm ci
+      - name: Migrate the Biome config
+        run: npx biome migrate --write
+      # Changed or not: the commit job compares it itself.
+      - name: Keep the config
+        uses: actions/upload-artifact@v7
+        with:
+          name: biome-config
+          path: biome.json
+          if-no-files-found: error
+          retention-days: 1
