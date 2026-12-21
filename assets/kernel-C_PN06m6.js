@@ -1,0 +1,1 @@
+import{t as e}from"./define-BNW0F9ql.js";var t=e(`kernel`,()=>[]);export{t as default};
