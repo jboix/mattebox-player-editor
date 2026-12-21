@@ -51,7 +51,7 @@ is added or changed. It needs Playwright's Firefox:
 ## Documentation
 
 - [Architecture](docs/architecture.md): the modules, the data flow, and the boundaries.
-- [The player's guide](https://github.com/jboix/mattebox-player/blob/main/docs/guide/03-the-element.md): every attribute, part and token the theme can reach.
+- [The player's guide](https://mattebox.ch/docs/player/the-element/): every attribute, part and token the theme can reach.
 
 ## Contributing
 
