@@ -162,6 +162,14 @@ function all(text: string, pattern: RegExp): string[] {
   return [...text.matchAll(pattern)].map((match) => match[1] ?? '');
 }
 
+/** The tokens the player reads as a number of pixels. It reads `10em` as 10 pixels. */
+const PIXEL_TOKENS = ['--mbx-preview-width', '--mbx-menu-max-height'];
+
+/** The stylesheet without its comments: what the browser applies. */
+function rulesOf(css: string): string {
+  return css.replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
 describe('the presets', () => {
   it('have unique ids, a name, a description, and both documents', () => {
     const ids = PRESETS.map((preset) => preset.id);
@@ -224,6 +232,31 @@ describe('the presets', () => {
       }
       for (const token of all(preset.css, /(--mbx-[a-z0-9-]+)/g)) expect(TOKENS).toContain(token);
       expect(preset.css).not.toContain('!important');
+    },
+  );
+
+  it.each(PRESETS.map((preset) => [preset.id, preset] as const))(
+    '%s gives the tokens the player reads as pixels a number of pixels',
+    (_id, preset) => {
+      const rules = rulesOf(preset.css);
+      for (const token of PIXEL_TOKENS) {
+        for (const value of all(rules, new RegExp(`${token}\\s*:\\s*([^;}]+)`, 'g'))) {
+          expect(value.trim()).toMatch(/^\d+(\.\d+)?(px)?$/);
+        }
+      }
+    },
+  );
+
+  // The stock start button gives its glyph the surface colour under the
+  // pointer, for the plate. Without the plate the glyph needs a colour of
+  // the preset's own, or it is dark on a dark disc.
+  it.each(PRESETS.map((preset) => [preset.id, preset] as const))(
+    '%s colours the start glyph under the pointer when it removes the plate',
+    (_id, preset) => {
+      const rules = rulesOf(preset.css);
+      if (!/--mbx-start-plate\s*:\s*none/.test(rules)) return;
+      const hover = /mbx-start-button::part\(button\):hover\s*\{([^}]*)\}/.exec(rules)?.[1] ?? '';
+      expect(hover).toMatch(/(?:^|[\s;])color\s*:/);
     },
   );
 });

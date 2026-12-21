@@ -55,10 +55,10 @@ export const PRESETS: readonly Preset[] = [
   {
     id: 'default',
     name: 'Default',
-    description: 'The stock bar and every token at its default, as a starting point.',
+    description: 'The stock bar with no rule of the page: the look the player has by itself.',
     media: 'video',
     shape: 'fill',
-    shows: ['tokens', '::part()', 'state attributes'],
+    shows: ['the stock look', 'most of the controls', 'an empty stylesheet'],
     preview: previewOf('default'),
     css: defaultCss,
     html: defaultHtml,

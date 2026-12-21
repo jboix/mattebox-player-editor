@@ -1,31 +1,11 @@
 /*
- * The player's look is page CSS. The tokens below are set on the element
- * and inherited by every control; ::part() rules reach inside a control.
- * These are the defaults. Change one and the preview follows. The sizes
- * are in em of the player's font size, so the controls grow with it.
+ * The stock look needs no rule: the player carries its own styles, so this
+ * stylesheet starts empty. Your rules go below.
+ *
+ * A token set on mattebox-player is inherited by every control, and
+ * ::part() reaches inside a control. Sizes are in em of the player's font
+ * size. Two tokens are read as pixels: --mbx-preview-width and
+ * --mbx-menu-max-height.
+ *
+ * `Pick a part` in the preview writes a rule for what you press.
  */
-mattebox-player {
-  display: block;
-  --mbx-surface: #1c1c20;
-  --mbx-text: #f3ede4;
-  --mbx-muted: #aaa49a;
-  --mbx-accent: #e0543c;
-  --mbx-error: #ffb4ab;
-  --mbx-live: #ff4d4d;
-  --mbx-radius: 0.25em;
-  --mbx-gap: 0.625em;
-  --mbx-pad: 0.5em;
-  --mbx-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  /* The seek bar's thumbnail tile. */
-  --mbx-preview-width: 10em;
-}
-
-/* A control by its tag, its insides by their part. */
-mbx-play-button::part(button) {
-  border-radius: var(--mbx-radius);
-}
-
-/* State is an attribute on the element, so a selector reads it. */
-mattebox-player[playing] mbx-play-button::part(icon) {
-  fill: var(--mbx-text);
-}
