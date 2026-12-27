@@ -1,0 +1,1 @@
+import{t as e}from"./define-X7J0zk5c.js";var t=e(`kernel`,()=>[]);export{t as default};
