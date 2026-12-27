@@ -82,19 +82,8 @@ mattebox-player[layout="compact"] .clock mbx-duration::before {
   content: none;
 }
 
-/* Live is a pill of its own, and a workaround of the player. Wanted: a
-   pill goes when every control in it hides itself, as the live button
-   does on a film and the two times do on a live stream with nothing
-   behind it. The bar marks a group `collapsed` only while it collapses a
-   control inside it, so in a row that fits, the empty pill keeps its box.
-   The two pills follow the player's state instead. A bar that marked a
-   group whose controls are all `hidden`, as the guide's chapter 03 says it
-   does, would need neither rule. */
-mattebox-player:not([live]) .live,
-mattebox-player[live]:not([seekable]) .clock {
-  display: none;
-}
-
+/* Live is a pill of its own. The bar collapses a group whose controls are
+   all hidden, so the pill goes on a film. */
 .live mbx-live-button::part(button) {
   width: auto;
   padding: 0 0.75em;

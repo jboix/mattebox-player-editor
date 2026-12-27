@@ -143,6 +143,7 @@ const TOKENS = new Set([
   '--mbx-tooltip',
   '--mbx-spot',
   '--mbx-start-plate',
+  '--mbx-volume-gap',
   '--mbx-focus',
   '--mbx-popup',
   '--mbx-track',
@@ -244,6 +245,18 @@ describe('the presets', () => {
           expect(value.trim()).toMatch(/^\d+(\.\d+)?(px)?$/);
         }
       }
+    },
+  );
+
+  // The player applies its `saver` with or without a menu. Without `saver`
+  // on the quality menu, a viewer has no row to turn it off.
+  it.each(PRESETS.map((preset) => [preset.id, preset] as const))(
+    '%s starts with Data saver only where the quality menu offers it',
+    (_id, preset) => {
+      const level = /<mattebox-player[^>]*\ssaver="([^"]*)"/.exec(preset.html)?.[1];
+      if (level === undefined) return;
+      expect(['balanced', 'strong', 'maximum']).toContain(level);
+      expect(preset.html).toMatch(/<mbx-quality-menu[^>]*\ssaver(="only")?[\s>]/);
     },
   );
 

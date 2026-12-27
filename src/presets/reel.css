@@ -2,7 +2,8 @@
  * Reel: the seek bar is the bottom edge of the box, always shown, and the
  * buttons sit on top of it and fade when the pointer rests. The time left
  * goes with the buttons, and the start button is a disc. A narrow box
- * keeps play, the time left and fullscreen, and drops the rest in tiers.
+ * keeps play, the time left, the settings and fullscreen, and drops the
+ * rest in tiers. Every menu is in the settings, so none is lost.
  */
 mattebox-player {
   display: block;
@@ -118,24 +119,19 @@ mbx-seek-bar::part(preview) {
   margin-bottom: 0.9231em;
 }
 
-/* The tiers. Below 520px the menus and picture in picture go; below 400px
-   the volume and the subtitles go too. Play, the time left and fullscreen
-   stay at any width. The bar's own collapse, by priority, is the safety
+/* The tiers. Below 520px picture in picture goes; below 400px the volume
+   goes too. Play, the time left, the settings and fullscreen stay at any
+   width. The bar's own collapse, by priority, is the safety
    net between the steps, and all there is on Chromium 76, which drops
    these rules. */
 @container (width < 520px) {
-  mbx-speed-menu,
-  mbx-chapters-menu,
-  mbx-audio-menu,
-  mbx-quality-menu,
   mbx-pip-button {
     display: none;
   }
 }
 
 @container (width < 400px) {
-  mbx-volume,
-  mbx-subtitles-menu {
+  mbx-volume {
     display: none;
   }
 }

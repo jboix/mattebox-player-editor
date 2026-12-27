@@ -37,7 +37,7 @@ mbx-control-bar {
   flex: none;
   align-self: center;
   box-sizing: border-box;
-  width: min(100% - 2.5em, 26em);
+  width: min(100% - 2.5em, 28.5em);
   background: #faf9f6;
 }
 
@@ -112,13 +112,26 @@ mbx-skip-button::part(button) {
 mbx-play-button::part(button) {
   width: 4.25em;
   height: 4.25em;
-  border: 3px solid #b9b6ae;
 }
 
-mbx-play-button::part(button):hover,
 mbx-skip-button::part(button):hover {
   border-color: var(--mbx-text);
   background: #efede7;
+}
+
+/* The ring of play is the position: dark up to it, pale after. The player
+   writes --mbx-progress on itself, from 0 to 1. The disc is painted to the
+   inside of the border, and the ring under the border. */
+mbx-play-button::part(button) {
+  --face: #faf9f6;
+  border: 4px solid transparent;
+  background:
+    linear-gradient(var(--face), var(--face)) padding-box,
+    conic-gradient(var(--mbx-text) calc(var(--mbx-progress, 0) * 360deg), #cfccc4 0) border-box;
+}
+
+mbx-play-button::part(button):hover {
+  --face: #efede7;
 }
 
 mbx-play-button {
@@ -176,8 +189,8 @@ mbx-control-bar *::part(button)::after {
   color: #faf9f6;
 }
 
-/* The speed menu: a light popup, coloured by the tokens above. */
-mbx-speed-menu::part(popup) {
+/* The menus: light popups, coloured by the tokens above. */
+mbx-control-bar *::part(popup) {
   border-radius: 1em;
   color: var(--mbx-text);
   box-shadow:
@@ -185,6 +198,6 @@ mbx-speed-menu::part(popup) {
     0 0.75em 2em rgba(0, 0, 0, 0.22);
 }
 
-mbx-speed-menu::part(item) {
+mbx-control-bar *::part(item) {
   border-radius: 0.7143em;
 }

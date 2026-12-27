@@ -1,11 +1,12 @@
-<!-- A phone player: a shade over the picture, play and the skips in its middle, mute and picture in picture in a top corner, the seek bar and three buttons at the foot. The shade, the middle and the corner are the page's own elements inside the player. -->
-<mattebox-player src="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" poster="https://storage.googleapis.com/shaka-asset-icons/tears_of_steel.png" chapters="https://demo.mattebox.ch/chapters/tears-of-steel.vtt" crossorigin="anonymous" controls="custom">
+<!-- A phone player: a shade over the picture, play and the skips in its middle, mute, AirPlay and picture in picture in a top corner, the seek bar and three buttons at the foot. The settings menu holds Data saver, the speed, the audio and the chapters, and opens as a sheet from the foot of a small player. saver="only" makes the quality menu Data saver alone, without the qualities. subtitle-size="large" starts the subtitles at a size for a small screen. The shade, the middle and the corner are the page's own elements inside the player. -->
+<mattebox-player src="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" poster="https://storage.googleapis.com/shaka-asset-icons/tears_of_steel.png" chapters="https://demo.mattebox.ch/chapters/tears-of-steel.vtt" crossorigin="anonymous" controls="custom" subtitle-size="large">
   <div class="shade"></div>
   <mbx-title heading="Tears of Steel" subheading="Blender Studio"></mbx-title>
   <mbx-error-screen></mbx-error-screen>
   <mbx-spinner></mbx-spinner>
   <div class="corner">
     <mbx-mute-button></mbx-mute-button>
+    <mbx-airplay-button></mbx-airplay-button>
     <mbx-pip-button></mbx-pip-button>
   </div>
   <div class="middle">
@@ -20,7 +21,12 @@
     <mbx-live-button></mbx-live-button>
     <mbx-spacer></mbx-spacer>
     <mbx-subtitles-menu></mbx-subtitles-menu>
-    <mbx-quality-menu></mbx-quality-menu>
+    <mbx-settings-menu>
+      <mbx-quality-menu saver="only"></mbx-quality-menu>
+      <mbx-speed-menu></mbx-speed-menu>
+      <mbx-audio-menu></mbx-audio-menu>
+      <mbx-chapters-menu></mbx-chapters-menu>
+    </mbx-settings-menu>
     <mbx-fullscreen-button></mbx-fullscreen-button>
   </mbx-control-bar>
 </mattebox-player>

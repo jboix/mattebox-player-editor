@@ -27,6 +27,14 @@ mattebox-player > video {
   height: 100%;
   object-fit: cover;
   object-position: 50% 32%;
+  transition: filter 0.6s;
+}
+
+/* The poster follows the sound: grey while it is paused, in colour while
+   it plays. The player reports its state as attributes on itself (its
+   guide, chapter 03). */
+mattebox-player[paused] > video {
+  filter: grayscale(1) brightness(0.75);
 }
 
 /* The title: at the top of the box, on a shade, in every state. The

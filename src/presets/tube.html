@@ -1,10 +1,10 @@
-<!-- The video site bar: the seek bar alone on its row, the buttons in pills under it. A pill is a div of the page's own around the controls it groups. The glyphs are the player's own. -->
+<!-- The video site bar: the seek bar alone on its row, the buttons in pills under it. A pill is a div of the page's own around the controls it groups. The settings menu folds the quality, the speed and the audio into one button, and saver adds Data saver to the quality. click-shows="compact" makes a click show and hide the controls in a small box, and play or pause in a larger one. -->
 <mattebox-player src="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8" poster="https://storage.googleapis.com/shaka-asset-icons/tears_of_steel.png" chapters="https://demo.mattebox.ch/chapters/tears-of-steel.vtt" crossorigin="anonymous" controls="custom">
   <mbx-title heading="Tears of Steel" subheading="Blender Studio"></mbx-title>
   <mbx-start-button></mbx-start-button>
   <mbx-error-screen></mbx-error-screen>
   <mbx-spinner></mbx-spinner>
-  <mbx-control-bar fade-children>
+  <mbx-control-bar fade-children click-shows="compact">
     <mbx-seek-bar></mbx-seek-bar>
     <div class="pill">
       <mbx-play-button></mbx-play-button>
@@ -23,8 +23,12 @@
     <div class="pill">
       <mbx-chapters-menu></mbx-chapters-menu>
       <mbx-subtitles-menu></mbx-subtitles-menu>
-      <mbx-speed-menu></mbx-speed-menu>
-      <mbx-quality-menu></mbx-quality-menu>
+      <mbx-settings-menu>
+        <mbx-quality-menu saver></mbx-quality-menu>
+        <mbx-speed-menu rates="0.25 0.5 0.75 1 1.25 1.5 1.75 2"></mbx-speed-menu>
+        <mbx-audio-menu></mbx-audio-menu>
+      </mbx-settings-menu>
+      <mbx-airplay-button></mbx-airplay-button>
       <mbx-pip-button></mbx-pip-button>
       <mbx-fullscreen-button></mbx-fullscreen-button>
     </div>

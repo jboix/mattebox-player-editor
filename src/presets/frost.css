@@ -74,7 +74,7 @@ mattebox-player[live]:not([seekable]) mbx-live-button {
 }
 
 /* The seek bar: a hair of a track that thickens under the pointer, and a
-   thumb that shows only then. */
+   thumb that shows then and under the keys, which aim with it. */
 mbx-seek-bar::part(slider) {
   height: 2.25em;
 }
@@ -100,6 +100,7 @@ mbx-seek-bar::part(thumb) {
 }
 
 mbx-seek-bar:hover::part(thumb),
+mbx-seek-bar:focus-within::part(thumb),
 mbx-seek-bar[dragging]::part(thumb) {
   transform: scale(1);
 }
@@ -112,25 +113,15 @@ mbx-seek-bar::part(preview) {
 }
 
 /* The volume sits beside play. Its slider has orientation="vertical" in
-   the markup, so it opens upward over the mute button (the player's
-   guide, chapter 03).
-
-   A workaround of the player. Wanted: the slider floats over the pane
-   with air under it, as the menus do. The player opens it flush on the
-   group's top edge, so the pointer never leaves the group on its way up,
-   and a margin there would close it. So the slider's own box has no
-   ground and keeps touching the group: its foot is padding the pointer
-   crosses, and the glass is on its slider part, above that. A length for
-   the gap, on the volume group, would be one line. */
-mbx-volume-slider {
-  height: 7em;
-  padding-bottom: 0.75em;
-  border-radius: 0;
-  background: none;
+   the markup, so it opens upward over the mute button, and the gap floats
+   it over the pane (the player's guide, chapter 03). */
+mbx-volume {
+  --mbx-volume-gap: 0.75em;
 }
 
 /* Glass like the menus, and near opaque for the same reason. */
-mbx-volume-slider::part(slider) {
+mbx-volume-slider {
+  height: 7em;
   border-radius: 0.75em;
   background: rgba(30, 32, 38, 0.94);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);

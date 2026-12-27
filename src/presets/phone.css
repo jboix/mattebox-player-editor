@@ -134,7 +134,7 @@ mbx-spinner {
   margin: -2.75em 0 0 -2.75em;
 }
 
-/* The title is one line at the top at any size, beside the corner's two
+/* The title is one line at the top at any size, beside the corner's three
    buttons, and it goes with the rest. The shade is the scrim, so the
    title's own band goes. */
 mbx-title {
@@ -142,7 +142,7 @@ mbx-title {
   bottom: auto;
   display: flex;
   align-items: flex-start;
-  padding: 1em 6.5em 0 1em;
+  padding: 1em 9em 0 1em;
   background: none;
   transition: opacity 0.25s;
 }
