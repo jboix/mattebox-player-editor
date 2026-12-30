@@ -44,9 +44,9 @@
     "check:lock": "npm ci --dry-run --ignore-scripts --no-audit --no-fund"
   },
   "dependencies": {
-    "@mattebox/player": "^0.23.0",
-    "@mattebox/player-diagnostics": "^0.14.2",
-    "mattebox": "^0.22.0",
+    "@mattebox/player": "^0.23.1",
+    "@mattebox/player-diagnostics": "^0.14.3",
+    "mattebox": "^0.23.0",
     "monaco-editor": "^0.58.0"
   },
   "devDependencies": {
